@@ -251,7 +251,6 @@ export default function PageConnexion() {
                         type="email"
                         required
                         autoComplete="username"
-                        placeholder="admin@smstsika.local"
                         value={utilisateur}
                         onChange={(e) => setUtilisateur(e.target.value)}
                         className="w-full rounded-lg border border-[#1C1917]/15 bg-white p-3 text-xs font-medium text-[#1C1917] outline-none transition placeholder:text-stone-400 focus:border-[#2563EB]"
