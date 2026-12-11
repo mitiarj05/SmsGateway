@@ -1,9 +1,8 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { X, Link2, Copy, Check, Smartphone, ShieldCheck, AlertTriangle, Download } from 'lucide-react'
+import { X, Link2, Copy, Check, Smartphone, ShieldCheck, AlertTriangle } from 'lucide-react'
 import QrCodeSvg from './QrCodeSvg'
-import { URL_APK, urlApkAbsolue } from '../lib/apk'
 
 interface PropsModalAjout {
   ouvert: boolean
@@ -18,7 +17,6 @@ export default function ModalAjouterAppareil({ ouvert, onFermer }: PropsModalAjo
   const [chargement, setChargement] = useState(false)
   const [erreur, setErreur] = useState<string | null>(null)
   const [copie, setCopie] = useState(false)
-  const [urlApk, setUrlApk] = useState(URL_APK)
 
   async function genererCodeLiaison() {
     setChargement(true)
@@ -42,7 +40,6 @@ export default function ModalAjouterAppareil({ ouvert, onFermer }: PropsModalAjo
   useEffect(() => {
     if (typeof window !== 'undefined') {
       setUrlServeur(window.location.origin)
-      setUrlApk(urlApkAbsolue())
     }
     if (ouvert) genererCodeLiaison()
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -120,26 +117,6 @@ export default function ModalAjouterAppareil({ ouvert, onFermer }: PropsModalAjo
                 </button>
               </p>
             )}
-          </div>
-        </div>
-
-        {/* Installation de l'application si ce n'est pas déjà fait */}
-        <div className="flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 dark:border-zinc-700/80 dark:bg-zinc-900">
-          <QrCodeSvg valeur={urlApk} taille={92} />
-          <div className="min-w-0 space-y-1.5">
-            <p className="text-xs font-bold text-slate-800 dark:text-zinc-200">
-              Pas encore installé ?
-            </p>
-            <p className="text-[11px] leading-relaxed text-slate-500 dark:text-zinc-400">
-              Scannez pour télécharger l’application sur le téléphone, puis revenez ici lier l’appareil.
-            </p>
-            <a
-              href={urlApk}
-              download
-              className="inline-flex items-center gap-1.5 text-[11px] font-bold text-blue-600 hover:underline dark:text-blue-400"
-            >
-              <Download className="h-3.5 w-3.5" /> Télécharger l’APK
-            </a>
           </div>
         </div>
 
