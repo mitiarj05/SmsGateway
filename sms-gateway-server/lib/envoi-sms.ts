@@ -4,7 +4,7 @@ import { obtenirDisponibiliteAppareil } from './selection-appareil'
 import { expirerEnAttentePerimees } from './expiration-attente'
 import { promouvoirProgrammes } from './programmes'
 import { STATUT_TACHE } from './statuts'
-import { nettoyerNumero } from './telephone'
+import { validerNumeroMobile } from './telephone'
 
 export interface ResultatEnvoi {
   statut: number
@@ -42,19 +42,25 @@ export async function traiterEnvoiSms(
   if (destinatairesBruts.length === 0 || destinatairesBruts.length > MAX_DESTINATAIRES) {
     return erreur(`Le champ "to" doit contenir entre 1 et ${MAX_DESTINATAIRES} destinataire(s)`, 400)
   }
-  const indexInvalides: number[] = []
+  const invalides: { position: number; erreur: string }[] = []
   const numeros = destinatairesBruts.map((r, i) => {
-    const numero = nettoyerNumero(r)
-    if (!numero) {
-      indexInvalides.push(i)
+    const validation = validerNumeroMobile(r)
+    if (!validation.ok) {
+      invalides.push({ position: i + 1, erreur: validation.erreur ?? 'Numéro invalide.' })
       return ''
     }
-    return numero
+    return validation.numero
   })
-  if (indexInvalides.length > 0) {
+  if (invalides.length > 0) {
+    const details = invalides
+      .slice(0, 5)
+      .map((x) => `position ${x.position} : ${x.erreur}`)
+      .join(' · ')
+    const reste = invalides.length > 5 ? ` · et ${invalides.length - 5} autre(s)` : ''
     return erreur(
-      `Numéro(s) invalide(s) aux position(s) : ${indexInvalides.join(', ')} — chiffres uniquement (ex. 0341234567 ou +261341234567)`,
-      400
+      `Numéro(s) refusé(s) — ${details}${reste}`,
+      400,
+      { numeros_invalides: invalides }
     )
   }
 

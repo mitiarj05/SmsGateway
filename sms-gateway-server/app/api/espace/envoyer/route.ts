@@ -6,7 +6,7 @@ import { envoyerPushNouvelleTache } from '@/lib/envoi-push'
 import { expirerEnAttentePerimees } from '@/lib/expiration-attente'
 import { promouvoirProgrammes } from '@/lib/programmes'
 import { STATUT_TACHE } from '@/lib/statuts'
-import { nettoyerNumero } from '@/lib/telephone'
+import { validerNumeroMobile } from '@/lib/telephone'
 
 /**
  * POST /api/espace/envoyer — envoi depuis l'espace client (session, pas de clé).
@@ -42,19 +42,25 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       )
     }
-    const indexInvalides: number[] = []
-    let numeros = destinatairesBruts.map((r, i) => {
-      const numero = nettoyerNumero(r)
-      if (!numero) {
-        indexInvalides.push(i)
+    const invalides: { position: number; erreur: string }[] = []
+    const numeros = destinatairesBruts.map((r, i) => {
+      const validation = validerNumeroMobile(r)
+      if (!validation.ok) {
+        invalides.push({ position: i + 1, erreur: validation.erreur ?? 'Numéro invalide.' })
         return ''
       }
-      return numero
+      return validation.numero
     })
-    if (indexInvalides.length > 0) {
+    if (invalides.length > 0) {
+      const details = invalides
+        .slice(0, 5)
+        .map((x) => `position ${x.position} : ${x.erreur}`)
+        .join(' · ')
+      const reste = invalides.length > 5 ? ` · et ${invalides.length - 5} autre(s)` : ''
       return NextResponse.json(
         {
-          error: `Numéro(s) invalide(s) aux position(s) : ${indexInvalides.join(', ')} — chiffres uniquement (ex. 0341234567 ou +261341234567)`,
+          error: `Numéro(s) refusé(s) — ${details}${reste}`,
+          numeros_invalides: invalides,
         },
         { status: 400 }
       )

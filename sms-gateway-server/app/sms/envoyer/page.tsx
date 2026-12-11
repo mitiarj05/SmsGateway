@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { Send, Loader2, CheckCircle2, AlertTriangle, Users, Calendar, Clock } from 'lucide-react'
 import CoquilleTableauDeBord from '../../../composants/CoquilleTableauDeBord'
+import { validerNumeroMobile } from '../../../lib/telephone'
 
 interface EspaceOption {
   id: string
@@ -40,11 +41,27 @@ export default function PageEnvoyerSmsAdmin() {
 
   const destinatairesListe = destinataires.split(/[\n,;]+/).map((s) => s.trim()).filter(Boolean)
   const nombreDestinataires = destinatairesListe.length
+  const numerosInvalides = destinatairesListe
+    .map((numero, i) => ({ position: i + 1, numero, validation: validerNumeroMobile(numero) }))
+    .filter((x) => !x.validation.ok)
   const nbCaracteres = message.length
   const nbSegments = Math.ceil(nbCaracteres / 160) || 1
 
   async function soumettre(e: React.FormEvent) {
     e.preventDefault()
+    if (destinatairesListe.length === 0) {
+      setResultat({ reussi: false, texte: 'Ajoutez au moins un destinataire.' })
+      return
+    }
+    if (numerosInvalides.length > 0) {
+      const details = numerosInvalides
+        .slice(0, 3)
+        .map((x) => `ligne ${x.position} : ${x.validation.erreur}`)
+        .join(' · ')
+      const reste = numerosInvalides.length > 3 ? ` · et ${numerosInvalides.length - 3} autre(s)` : ''
+      setResultat({ reussi: false, texte: `Numéro(s) refusé(s) — ${details}${reste}` })
+      return
+    }
     setEnvoiEnCours(true)
     setResultat(null)
     try {
@@ -133,13 +150,26 @@ export default function PageEnvoyerSmsAdmin() {
                 rows={3}
                 value={destinataires}
                 onChange={(e) => setDestinataires(e.target.value.replace(/[ \t\u00A0\u202F]/g, ''))}
-                placeholder="+261340000000&#10;+261330000000"
+                placeholder="0341234567&#10;0331234567"
                 className="w-full resize-y rounded-2xl border border-[#1C1917]/10 p-3.5 font-mono text-xs focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
               />
               <p className="flex items-center gap-1.5 text-[11px] text-stone-600 dark:text-zinc-400 font-semibold">
                 <Users className="h-3.5 w-3.5 text-blue-600" />
                 <span><strong className="text-blue-600 dark:text-blue-400">{nombreDestinataires} destinataires</strong> détectés · jusqu'à 100 par lot</span>
               </p>
+              {numerosInvalides.length > 0 && (
+                <ul className="space-y-1 rounded-2xl border border-red-200 bg-red-50 p-3 text-[11px] font-semibold text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-300">
+                  {numerosInvalides.slice(0, 4).map((x) => (
+                    <li key={x.position} className="flex items-start gap-1.5">
+                      <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
+                      <span>Ligne {x.position} : {x.validation.erreur}</span>
+                    </li>
+                  ))}
+                  {numerosInvalides.length > 4 && (
+                    <li className="pl-[18px]">… et {numerosInvalides.length - 4} autre(s)</li>
+                  )}
+                </ul>
+              )}
             </div>
 
             {/* Message SMS */}
@@ -233,7 +263,7 @@ export default function PageEnvoyerSmsAdmin() {
               </li>
               <li className="flex items-start gap-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-blue-600 mt-1.5 shrink-0" />
-                <span><b>Format international</b> : préférez la forme E.164 (ex. +261...).</span>
+                <span><b>Format</b> : 10 chiffres, sans espace (ex. 0341234567) — préfixes 032, 033, 034 ou 038.</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-blue-600 mt-1.5 shrink-0" />
