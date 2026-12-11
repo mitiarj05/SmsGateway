@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import {
-  Smartphone, RefreshCw, Loader2, QrCode, Zap, ArrowUpRight,
+  Smartphone, RefreshCw, Loader2, Zap, ArrowUpRight,
   Trash2, Radio, Pencil, FileText
 } from 'lucide-react'
 import CoquilleEspace from '../../../composants/CoquilleEspace'
@@ -388,24 +388,9 @@ export default function PageAppareilsClient() {
             </div>
             <QrInstallationApk taille={148} compact />
             <p className="text-center text-[11px] text-stone-500">
-              Scannez, installez, puis liez le téléphone ci-dessous.
+              Scannez, installez, puis associez le téléphone à votre espace.
             </p>
           </div>
-
-          {/* QR de liaison */}
-          <button
-            onClick={() => setModalAjoutOuverte(true)}
-            className="rounded-2xl border border-[#1C1917]/10 bg-white shadow-card p-6 dark:bg-zinc-900 dark:border-zinc-800 text-center space-y-3 w-full transition hover:border-[#2563EB]/40"
-          >
-            <p className="text-xs font-bold text-[#1C1917] dark:text-white">QR de liaison</p>
-            <div className="flex justify-center p-4">
-              <QrCode className="h-24 w-24 text-[#1C1917] dark:text-white" />
-            </div>
-            <p className="text-[11px] text-stone-500">Flashez pour lier un téléphone à votre espace</p>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#1C1917]/10 px-4 py-2 text-xs font-semibold text-stone-700 shadow-2xs dark:border-zinc-700 dark:text-zinc-200">
-              <Smartphone className="h-3.5 w-3.5" /> Associer un téléphone
-            </span>
-          </button>
 
           {/* Card Besoin d'aide ? */}
           <div className="rounded-2xl bg-gradient-to-br from-[#332c75] to-[#1f1a52] p-6 text-white shadow-card space-y-4 text-center">
