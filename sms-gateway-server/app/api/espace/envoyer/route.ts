@@ -26,7 +26,10 @@ export async function POST(request: NextRequest) {
       .eq('id_client', idApplication)
     if (!nbAppareils) {
       return NextResponse.json(
-        { error: 'Aucun téléphone lié à votre espace — associez-en un pour envoyer.' },
+        {
+          error: 'Aucun téléphone lié à votre espace — associez-en un pour envoyer.',
+          code: 'AUCUN_APPAREIL',
+        },
         { status: 400 }
       )
     }

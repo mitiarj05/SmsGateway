@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { Send, Loader2, CheckCircle2, AlertTriangle, Users, Calendar, Clock, Smartphone, Check } from 'lucide-react'
 import CoquilleEspace from '../../../composants/CoquilleEspace'
 import { Toast } from '../../../composants/interface'
@@ -13,7 +14,7 @@ export default function PageEnvoyerEspace() {
   const [programme, setProgramme] = useState('')
   const [envoiEnCours, setEnvoiEnCours] = useState(false)
   const [resultat, setResultat] = useState<{
-    reussi: boolean; texte: string
+    reussi: boolean; texte: string; lien?: { href: string; libelle: string }
   } | null>(null)
   const [notification, setNotification] = useState<{ type: 'succes' | 'erreur'; texte: string } | null>(null)
 
@@ -77,7 +78,17 @@ export default function PageEnvoyerEspace() {
         })
         afficherNotification('succes', programmeA ? 'SMS programmé avec succès' : 'Messages envoyés avec succès')
       } else {
-        afficherNotification('erreur', donnees?.error ?? 'Erreur lors de l’envoi')
+        if (donnees?.code === 'AUCUN_APPAREIL') {
+          const texte = 'Il faut au moins un appareil configuré comme passerelle pour envoyer un SMS.'
+          setResultat({
+            reussi: false,
+            texte,
+            lien: { href: '/espace/appareils#ajouter', libelle: 'Associer un appareil' },
+          })
+          afficherNotification('erreur', texte)
+        } else {
+          afficherNotification('erreur', donnees?.error ?? 'Erreur lors de l’envoi')
+        }
       }
     } catch {
       afficherNotification('erreur', 'Erreur réseau')
@@ -108,6 +119,15 @@ export default function PageEnvoyerEspace() {
             {resultat.reussi ? <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" /> : <AlertTriangle className="h-4 w-4 shrink-0 text-red-600" />}
             {resultat.texte}
           </p>
+          {resultat.lien && (
+            <Link
+              href={resultat.lien.href}
+              className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-red-600 px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-red-700"
+            >
+              <Smartphone className="h-3.5 w-3.5" />
+              {resultat.lien.libelle}
+            </Link>
+          )}
         </div>
       )}
 

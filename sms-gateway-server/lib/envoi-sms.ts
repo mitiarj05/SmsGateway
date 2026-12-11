@@ -74,7 +74,11 @@ export async function traiterEnvoiSms(
     .select('id', { count: 'exact', head: true })
     .eq('id_client', client.id)
   if (!nbAppareils) {
-    return erreur('Aucun téléphone lié à votre espace — associez-en un pour envoyer.', 400)
+    return erreur(
+      'Aucun téléphone lié à votre espace — associez-en un pour envoyer.',
+      400,
+      { code: 'AUCUN_APPAREIL' }
+    )
   }
 
   // 3. Forfait illimité : aucun quota mensuel imposé — le seul vrai

@@ -66,6 +66,15 @@ export default function PageAppareilsClient() {
     return () => clearInterval(i)
   }, [chargerDonnees])
 
+  // Arrivée depuis « Envoyer un SMS » sans appareil : ouvre directement
+  // l'association pour que le client puisse enregistrer sa passerelle.
+  useEffect(() => {
+    if (window.location.hash === '#ajouter') {
+      setModalAjoutOuverte(true)
+      window.history.replaceState(null, '', window.location.pathname)
+    }
+  }, [])
+
   async function reveillerAppareil(a: AppareilParc) {
     setReveilEnCours(a.id)
     try {
