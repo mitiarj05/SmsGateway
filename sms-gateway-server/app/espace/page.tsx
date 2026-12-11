@@ -10,6 +10,7 @@ import type { LucideIcon } from 'lucide-react'
 import CoquilleEspace from '../../composants/CoquilleEspace'
 import GraphiqueRythme from '../../composants/GraphiqueRythme'
 import CompteurValeur from '../../composants/CompteurValeur'
+import QrInstallationApk from '../../composants/QrInstallationApk'
 
 interface Moi {
   nom: string
@@ -404,9 +405,12 @@ export default function PageTableauDeBordClient() {
                 </div>
               </div>
             ) : (
-              <p className="text-[11.5px] text-stone-500 dark:text-zinc-400">
-                Aucun téléphone connecté — associez le vôtre pour activer vos envois.
-              </p>
+              <div className="space-y-3">
+                <p className="text-[11.5px] text-stone-500 dark:text-zinc-400">
+                  Aucun téléphone connecté — installez l’application sur votre téléphone pour activer vos envois.
+                </p>
+                <QrInstallationApk taille={132} compact />
+              </div>
             )}
             <Link href="/espace/appareils" className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:underline dark:text-blue-400 pt-1">
               Gérer le parc <ArrowUpRight className="h-3.5 w-3.5" />

@@ -3,13 +3,7 @@
 import { useEffect, useState } from 'react'
 import { Download } from 'lucide-react'
 import QrCodeSvg from '../../composants/QrCodeSvg'
-
-const URL_APK = process.env.NEXT_PUBLIC_URL_APK || '/apk/smstsika.apk'
-function urlApkAbsolue(): string {
-  if (/^https?:\/\//i.test(URL_APK)) return URL_APK
-  if (typeof window === 'undefined') return URL_APK
-  return new URL(URL_APK, window.location.origin).href
-}
+import { URL_APK, urlApkAbsolue } from '../../lib/apk'
 
 const META = ['Android 8.0+', '~23 Mo', 'signature SMS IKA']
 

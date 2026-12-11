@@ -9,6 +9,7 @@ import {
 } from 'lucide-react'
 import CoquilleEspace from '../../../composants/CoquilleEspace'
 import ModalAjouterAppareil from '../../../composants/ModalAjouterAppareil'
+import QrInstallationApk from '../../../composants/QrInstallationApk'
 import { SoldeSim, Toast, DialogueConfirmation } from '../../../composants/interface'
 
 interface AppareilParc {
@@ -377,6 +378,18 @@ export default function PageAppareilsClient() {
                 </div>
               </div>
             </div>
+          </div>
+
+          {/* QR d'installation de l'application */}
+          <div className="rounded-2xl border border-[#1C1917]/10 bg-white shadow-card p-6 dark:bg-zinc-900 dark:border-zinc-800 space-y-4">
+            <div className="text-center space-y-1">
+              <p className="text-xs font-bold text-[#1C1917] dark:text-white">Installer l’application</p>
+              <p className="text-[11px] text-stone-500">Sur le téléphone qui servira de passerelle</p>
+            </div>
+            <QrInstallationApk taille={148} compact />
+            <p className="text-center text-[11px] text-stone-500">
+              Scannez, installez, puis liez le téléphone ci-dessous.
+            </p>
           </div>
 
           {/* QR de liaison */}
