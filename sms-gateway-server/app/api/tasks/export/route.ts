@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase-serveur'
 import { STATUT_TACHE } from '@/lib/statuts'
+import { numeroAffiche } from '@/lib/telephone'
 
 const CONNUS = [
   STATUT_TACHE.EN_ATTENTE,
@@ -72,7 +73,7 @@ export async function GET(request: NextRequest) {
     const lignes = (data ?? [])
       .map((t) => [
         t.id,
-        t.numero_destinataire,
+        numeroAffiche(t.numero_destinataire),
         cellule(t.contenu),
         t.statut,
         cellule(t.message_erreur),

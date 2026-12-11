@@ -132,7 +132,7 @@ export default function PageEnvoyerSmsAdmin() {
                 required
                 rows={3}
                 value={destinataires}
-                onChange={(e) => setDestinataires(e.target.value)}
+                onChange={(e) => setDestinataires(e.target.value.replace(/[ \t\u00A0\u202F]/g, ''))}
                 placeholder="+261340000000&#10;+261330000000"
                 className="w-full resize-y rounded-2xl border border-[#1C1917]/10 p-3.5 font-mono text-xs focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
               />

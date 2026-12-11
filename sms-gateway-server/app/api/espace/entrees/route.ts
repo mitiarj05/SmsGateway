@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase-serveur'
 import { resoudreApplicationEspace } from '@/lib/espace-auth'
+import { numeroAffiche } from '@/lib/telephone'
 
 /** GET /api/espace/entrees — SMS reçus du client connecté uniquement. */
 export async function GET(request: NextRequest) {
@@ -19,7 +20,9 @@ export async function GET(request: NextRequest) {
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 })
     }
-    return NextResponse.json({ entrants: data ?? [] })
+    return NextResponse.json({
+      entrants: (data ?? []).map((e) => ({ ...e, expediteur: numeroAffiche(e.expediteur) })),
+    })
   } catch {
     return NextResponse.json({ error: 'Erreur interne' }, { status: 500 })
   }

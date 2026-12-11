@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase-serveur'
 import { expirerEnAttentePerimees } from '@/lib/expiration-attente'
 import { promouvoirProgrammes } from '@/lib/programmes'
+import { numeroAffiche } from '@/lib/telephone'
 
 /**
  * Contrat JSON inchangé (message, device_id, created_at…) : on map
@@ -14,7 +15,7 @@ const versContrat = (t: {
   livraison?: string | null; livre_le?: string | null
 }) => ({
   id: t.id,
-  numero_destinataire: t.numero_destinataire,
+  numero_destinataire: numeroAffiche(t.numero_destinataire),
   message: t.contenu,
   statut: t.statut,
   device_id: t.id_appareil,

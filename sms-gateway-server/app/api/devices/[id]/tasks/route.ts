@@ -6,6 +6,7 @@ import { obtenirUsageAppareil } from '@/lib/selection-appareil'
 import { expirerEnAttentePerimees } from '@/lib/expiration-attente'
 import { promouvoirProgrammes } from '@/lib/programmes'
 import { STATUT_APPAREIL, STATUT_TACHE } from '@/lib/statuts'
+import { numeroAffiche } from '@/lib/telephone'
 
 // Un message RECLAME depuis plus de 5 minutes est considéré abandonné
 const DELAI_RECLAMATION_MS = 5 * 60 * 1000
@@ -131,7 +132,7 @@ export async function GET(
       statut: string; date_creation: string
     }) => ({
       id: t.id,
-      numero_destinataire: t.numero_destinataire,
+      numero_destinataire: numeroAffiche(t.numero_destinataire),
       message: t.contenu,
       statut: t.statut,
       created_at: t.date_creation,

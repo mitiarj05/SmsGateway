@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase-serveur'
 import { authentifierClientApi } from '@/lib/authentification'
+import { numeroAffiche } from '@/lib/telephone'
 
 /**
  * GET /api/sms/status — suivi des envois pour une app externe.
@@ -75,7 +76,7 @@ export async function GET(request: NextRequest) {
 
     const taches = (data ?? []).map((t) => ({
       id: t.id,
-      numero_destinataire: t.numero_destinataire,
+      numero_destinataire: numeroAffiche(t.numero_destinataire),
       message: t.contenu,
       statut: t.statut,
       error_message: t.message_erreur,

@@ -1,15 +1,16 @@
 import { supabaseAdmin } from './supabase-serveur'
+import { nettoyerNumero } from './telephone'
 
 /**
  * Routage d'un SMS entrant vers le client API concerné.
  * Le téléphone transfère tout bêtement ; l'intelligence est ici.
  */
 
-/** Normalisation légère : espaces/points/tirets retirés, 00 → +. */
+/** Normalisation d'un expéditeur : espaces/points/tirets retirés, 00 → +.
+ *  Les expéditeurs alphanumériques (« BANK ») sont conservés tels quels. */
 export function normaliserNumero(brut: string): string {
-  let nettoye = brut.replace(/[\s.\-()]/g, '')
-  if (nettoye.startsWith('00')) nettoye = '+' + nettoye.slice(2)
-  return nettoye
+  const nettoye = nettoyerNumero(brut) || brut.replace(/[\s.\-()]/g, '')
+  return nettoye.startsWith('00') ? '+' + nettoye.slice(2) : nettoye
 }
 
 export interface ResolutionEntrant {

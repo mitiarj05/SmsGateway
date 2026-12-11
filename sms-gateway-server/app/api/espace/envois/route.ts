@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase-serveur'
 import { resoudreApplicationEspace } from '@/lib/espace-auth'
+import { numeroAffiche } from '@/lib/telephone'
 
 /**
  * GET /api/espace/envois — historique des envois du client connecté.
@@ -30,7 +31,12 @@ export async function GET(request: NextRequest) {
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 })
     }
-    return NextResponse.json({ taches: data ?? [] })
+    return NextResponse.json({
+      taches: (data ?? []).map((t) => ({
+        ...t,
+        numero_destinataire: numeroAffiche(t.numero_destinataire),
+      })),
+    })
   } catch {
     return NextResponse.json({ error: 'Erreur interne' }, { status: 500 })
   }

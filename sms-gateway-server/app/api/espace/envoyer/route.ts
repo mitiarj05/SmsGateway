@@ -6,6 +6,7 @@ import { envoyerPushNouvelleTache } from '@/lib/envoi-push'
 import { expirerEnAttentePerimees } from '@/lib/expiration-attente'
 import { promouvoirProgrammes } from '@/lib/programmes'
 import { STATUT_TACHE } from '@/lib/statuts'
+import { nettoyerNumero } from '@/lib/telephone'
 
 /**
  * POST /api/espace/envoyer — envoi depuis l'espace client (session, pas de clé).
@@ -43,15 +44,18 @@ export async function POST(request: NextRequest) {
     }
     const indexInvalides: number[] = []
     let numeros = destinatairesBruts.map((r, i) => {
-      if (typeof r !== 'string' || r.trim().length === 0) {
+      const numero = nettoyerNumero(r)
+      if (!numero) {
         indexInvalides.push(i)
         return ''
       }
-      return r.trim()
+      return numero
     })
     if (indexInvalides.length > 0) {
       return NextResponse.json(
-        { error: `Numéro(s) invalide(s) aux position(s) : ${indexInvalides.join(', ')}` },
+        {
+          error: `Numéro(s) invalide(s) aux position(s) : ${indexInvalides.join(', ')} — chiffres uniquement (ex. 0341234567 ou +261341234567)`,
+        },
         { status: 400 }
       )
     }

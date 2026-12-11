@@ -4,6 +4,7 @@ import { obtenirDisponibiliteAppareil } from './selection-appareil'
 import { expirerEnAttentePerimees } from './expiration-attente'
 import { promouvoirProgrammes } from './programmes'
 import { STATUT_TACHE } from './statuts'
+import { nettoyerNumero } from './telephone'
 
 export interface ResultatEnvoi {
   statut: number
@@ -43,14 +44,18 @@ export async function traiterEnvoiSms(
   }
   const indexInvalides: number[] = []
   const numeros = destinatairesBruts.map((r, i) => {
-    if (typeof r !== 'string' || r.trim().length === 0) {
+    const numero = nettoyerNumero(r)
+    if (!numero) {
       indexInvalides.push(i)
       return ''
     }
-    return r.trim()
+    return numero
   })
   if (indexInvalides.length > 0) {
-    return erreur(`Numéro(s) invalide(s) aux position(s) : ${indexInvalides.join(', ')}`, 400)
+    return erreur(
+      `Numéro(s) invalide(s) aux position(s) : ${indexInvalides.join(', ')} — chiffres uniquement (ex. 0341234567 ou +261341234567)`,
+      400
+    )
   }
 
   if (!message || typeof message !== 'string' || message.trim().length === 0) {

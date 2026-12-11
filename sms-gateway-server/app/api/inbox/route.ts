@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase-serveur'
+import { numeroAffiche } from '@/lib/telephone'
 
 /**
  * GET /api/inbox — boîte de réception des SMS entrants (admin).
@@ -29,7 +30,11 @@ export async function GET(request: NextRequest) {
       console.error('[api/inbox] Supabase:', error.message, '| details:', error.details, '| hint:', error.hint)
       return NextResponse.json({ error: error.message }, { status: 500 })
     }
-    return NextResponse.json({ entrants: data ?? [] })
+    const entrants = ((data ?? []) as unknown as Array<Record<string, unknown>>).map((e) => ({
+      ...e,
+      expediteur: numeroAffiche(e.expediteur),
+    }))
+    return NextResponse.json({ entrants })
   } catch (erreur) {
     console.error('[api/inbox] inattendue:', erreur)
     return NextResponse.json({ error: 'Erreur interne' }, { status: 500 })

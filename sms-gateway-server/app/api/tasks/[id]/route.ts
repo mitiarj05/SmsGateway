@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase-serveur'
 import { STATUT_TACHE } from '@/lib/statuts'
+import { nettoyerNumero } from '@/lib/telephone'
 
 /** DELETE /api/tasks/[id] — annule une tâche EN_ATTENTE ou PROGRAMME */
 export async function DELETE(
@@ -116,7 +117,7 @@ export async function POST(
     const { data: cree, error } = await supabaseAdmin
       .from('tache')
       .insert({
-        numero_destinataire: existant.numero_destinataire,
+        numero_destinataire: nettoyerNumero(existant.numero_destinataire) || existant.numero_destinataire,
         contenu: existant.contenu,
         statut: STATUT_TACHE.EN_ATTENTE,
         id_client: existant.id_client,
