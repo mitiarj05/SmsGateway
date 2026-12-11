@@ -358,7 +358,7 @@ export default function PageAppareilsClient() {
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-100 text-[10px] font-bold text-blue-600 dark:bg-blue-500/20 dark:text-indigo-300">1</span>
                 <div>
                   <p className="font-bold text-[#1C1917] dark:text-zinc-200">Installez l'app SMSTSIKA</p>
-                  <p className="text-[11px] text-stone-500">Disponible sur Android (APK / Play Store)</p>
+                  <p className="text-[11px] text-stone-500">Disponible sur Android (APK)</p>
                 </div>
               </div>
 
