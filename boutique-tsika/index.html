@@ -80,19 +80,133 @@
 
   footer { margin-top: 60px; text-align: center; color: var(--encre-douce); font-size: 13px; font-style: italic; }
   .vide { color: var(--encre-douce); font-style: italic; font-size: 14px; }
+
+  /* --- Bandeau de démonstration, en-tête et retours --- */
+  .bandeau-demo {
+    background: var(--encre);
+    color: var(--papier);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 12.5px;
+    letter-spacing: .2px;
+    text-align: center;
+    padding: 8px 16px;
+  }
+  .bandeau-demo a {
+    color: #f3d9a4;
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(243, 217, 164, .45);
+  }
+  .bandeau-demo a:hover { border-bottom-color: #f3d9a4; }
+
+  .intro {
+    text-align: center;
+    color: var(--encre-douce);
+    font-size: 15px;
+    max-width: 620px;
+    margin: -16px auto 30px;
+  }
+  .intro b { color: var(--encre); }
+
+  .confirmation {
+    display: none;
+    background: #eef4ec;
+    border: 1px solid #bcd4c3;
+    color: var(--vert);
+    border-radius: 8px;
+    padding: 11px 16px;
+    font-size: 14px;
+    margin-bottom: 18px;
+  }
+  .confirmation.visible { display: block; }
+  .confirmation button.copier { margin: 0 0 0 8px; vertical-align: middle; }
+
+  .article { transition: box-shadow .18s ease; }
+  .article:hover { box-shadow: 0 10px 22px rgba(43, 36, 28, .08); }
+
+  button { transition: background .15s ease, color .15s ease, opacity .15s ease; }
+  button:hover { background: #3b3227; }
+  button.sec:hover { background: rgba(43, 36, 28, .05); }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  button:disabled:hover { background: var(--encre); }
+  button.copier {
+    background: transparent;
+    color: var(--encre);
+    border: 1px solid var(--bord);
+    border-radius: 999px;
+    font-size: 12.5px;
+    padding: 6px 12px;
+    margin-top: 12px;
+  }
+  button.copier:hover { background: #fff; border-color: var(--accent); color: var(--accent); }
+
+  /* --- Frise d'étapes d'une commande --- */
+  .jalons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin-top: 12px;
+    font-size: 12.5px;
+    color: var(--encre-douce);
+  }
+  .jalon { display: flex; align-items: center; gap: 7px; }
+  .jalon::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--bord);
+    flex-shrink: 0;
+  }
+  .jalon.fait::before { background: var(--vert); }
+  .jalon.echec::before { background: var(--accent); }
+  .jalon b { font-weight: 600; color: var(--encre); }
+  .jalon:not(.fait):not(.echec) b { color: var(--encre-douce); font-weight: 500; }
+  .jalon.echec b { color: var(--accent); }
+
+  .suivi-note {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 11.5px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--encre-douce);
+    margin-left: 8px;
+  }
+  .suivi-note::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--vert);
+    margin-right: 6px;
+    animation: souffle 2s ease-in-out infinite;
+  }
+  @keyframes souffle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 </style>
 </head>
 <body>
+<div class="bandeau-demo">
+  Démonstration · site client indépendant, branché à SMSTSIKA par sa clé API —
+  <a href="https://smstsika.vercel.app" target="_blank" rel="noopener">voir la passerelle</a>
+</div>
 <div class="page">
   <header>
     <h1 class="brand">Boutique Tsika<small>artisanat malgache choisi, envoyé près de vous</small></h1>
     <div class="filet"></div>
   </header>
 
+  <p class="intro">
+    Choisissez un article, recevez un <b>SMS de confirmation</b>, payez par mobile money,
+    puis répondez <b>PAYE CMD-XXXX</b> — le statut change ici tout seul.
+  </p>
+
+  <div class="confirmation" id="confirmation" role="status" aria-live="polite"></div>
+
   <div class="grille" id="catalogue"></div>
 
-  <section class="titre">Vos commandes de la session</section>
-  <div id="commandes"><div class="vide">Aucune commande pour l'instant — choisissez un article ci-dessus.</div></div>
+  <section class="titre">Suivi de vos commandes <span class="suivi-note">actualisation automatique</span></section>
+  <div id="commandes" aria-live="polite"><div class="vide">Aucune commande pour l'instant — choisissez un article ci-dessus.</div></div>
 
   <details id="boite-journal" style="display:none">
     <summary>Journal de la boutique (ce qu'elle a envoyé et reçu, dans son propre site)</summary>
@@ -109,10 +223,20 @@ const CATALOGUE = [
   { id: 'soie', nom: 'Tapis de soie sauvage Ambositra', prix: 52000 },
 ]
 const ARTICLE_PAR_ID = Object.fromEntries(CATALOGUE.map((a) => [a.id, a]))
+const PREFIXES_MOBILES = ['032', '033', '034', '038']
 const DONNEES = {}
 let monoArticleOuvert = null
+let dernierRenduJson = null
 
-function ar(n) { return n.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ') + ' Ar' }
+function ar(n) {
+  return (Number(n) || 0).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ') + ' Ar'
+}
+
+function echapper(texte) {
+  return String(texte == null ? '' : texte).replace(/[&<>"']/g, (c) => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ))
+}
 
 /** 034 •• •• 411 : on affiche jamais un numéro au complet au visiteur. */
 function masquerNumero(brut) {
@@ -122,20 +246,77 @@ function masquerNumero(brut) {
   return local.slice(0, 3) + ' •• •• ' + local.slice(-3)
 }
 
+/**
+ * Même règle que le serveur : exactement 10 chiffres locaux, préfixes
+ * 032/033/034/038. On tolère les séparateurs de saisie, jamais les lettres.
+ */
+function validerNumero(brut) {
+  const texte = String(brut || '').trim()
+  if (!texte) return { ok: false, numero: '', erreur: 'Saisissez un numéro de téléphone.' }
+  if (!/^[0-9+\s().\-/]+$/.test(texte)) {
+    return { ok: false, numero: '', erreur: 'Le numéro ne doit contenir que des chiffres.' }
+  }
+  const chiffres = texte.replace(/\D/g, '')
+  let local = chiffres
+  if (chiffres.startsWith('00261')) {
+    local = '0' + chiffres.slice(5)
+  } else if (chiffres.startsWith('261')) {
+    local = chiffres.slice(3)
+    if (local.length === 9) local = '0' + local
+  }
+  if (!/^0\d{9}$/.test(local)) {
+    const nombre = local.replace(/\D/g, '').length
+    return {
+      ok: false,
+      numero: '',
+      erreur: `Le numéro doit contenir exactement 10 chiffres (${nombre} saisi${nombre > 1 ? 's' : ''}).`,
+    }
+  }
+  if (!PREFIXES_MOBILES.some((prefixe) => local.startsWith(prefixe))) {
+    return { ok: false, numero: '', erreur: 'Le numéro doit commencer par 032, 033, 034 ou 038.' }
+  }
+  return { ok: true, numero: local, erreur: '' }
+}
+
+/** Assez de chiffres pour juger : un numéro local complet ou un +261 complet. */
+function assezPourValider(texte) {
+  const chiffres = String(texte || '').replace(/\D/g, '')
+  if (chiffres.startsWith('00261')) return chiffres.length >= 14
+  if (chiffres.startsWith('261')) return chiffres.length >= 12
+  return chiffres.length >= 10
+}
+
+function afficherErreurNumero(champ, boiteErreur, forcer) {
+  if (!champ.value.trim()) {
+    boiteErreur.textContent = ''
+    champ.removeAttribute('aria-invalid')
+    return
+  }
+  if (!forcer && !assezPourValider(champ.value)) {
+    boiteErreur.textContent = ''
+    champ.removeAttribute('aria-invalid')
+    return
+  }
+  const validation = validerNumero(champ.value)
+  boiteErreur.textContent = validation.ok ? '' : validation.erreur
+  if (validation.ok) champ.removeAttribute('aria-invalid')
+  else champ.setAttribute('aria-invalid', 'true')
+}
+
 function rendreCatalogue() {
   const boite = document.getElementById('catalogue')
   boite.innerHTML = CATALOGUE.map(a => `
     <div class="article">
-      <h3>${a.nom}</h3>
+      <h3>${echapper(a.nom)}</h3>
       <div class="prix">${ar(a.prix)}</div>
       <button data-article="${a.id}" class="bouton-commander">Commander</button>
       <form class="commander" data-article="${a.id}">
         <label for="nom-${a.id}">Votre nom</label>
-        <input id="nom-${a.id}" name="nom" placeholder="Ravelo Naivo" />
+        <input id="nom-${a.id}" name="nom" placeholder="Ravelo Naivo" autocomplete="name" />
         <label for="tel-${a.id}">Votre téléphone (celui qui paiera)</label>
-        <input id="tel-${a.id}" name="numero" placeholder="034 12 345 67" autocomplete="tel" />
-        <div class="erreur" data-erreur="${a.id}"></div>
-        <div style="margin-top:12px; display:flex; gap:8px;">
+        <input id="tel-${a.id}" name="numero" placeholder="0341234567" inputmode="tel" autocomplete="tel" />
+        <div class="erreur" data-erreur="${a.id}" role="alert"></div>
+        <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
           <button type="submit">Envoyer la commande</button>
           <button type="button" class="sec annuler">Annuler</button>
         </div>
@@ -162,62 +343,142 @@ function rendreCatalogue() {
     })
   })
   boite.querySelectorAll('form.commander').forEach(form => {
+    let envoiEnCours = false
+    const champNumero = form.elements.numero
+    const erreurBoite = boite.querySelector(`[data-erreur="${form.dataset.article}"]`)
+
+    champNumero.addEventListener('input', () => afficherErreurNumero(champNumero, erreurBoite, false))
+    champNumero.addEventListener('blur', () => afficherErreurNumero(champNumero, erreurBoite, true))
+
     form.addEventListener('submit', async e => {
       e.preventDefault()
-      const article = form.dataset.article
-      const erreurBoite = boite.querySelector(`[data-erreur="${article}"]`)
+      if (envoiEnCours) return
       erreurBoite.textContent = ''
-      const nom = form.nom.value.trim()
-      const numero = form.numero.value.trim()
-      if (!nom || !numero) { erreurBoite.textContent = 'Complétez le nom et le téléphone.'; return }
-      const res = await fetch('/api/boutique', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ article, nom, numero }),
-      })
-      const corps = await res.json()
-      if (!res.ok) { erreurBoite.textContent = corps.erreur || 'Erreur inattendue'; return }
-      DONNEES[corps.commande.code] = corps.commande
-      form.classList.remove('visible')
-      monoArticleOuvert = null
-      form.reset()
-      rendreCommandes()
+      const article = form.dataset.article
+      const nom = form.elements.nom.value.trim()
+      if (!nom) {
+        erreurBoite.textContent = 'Indiquez votre nom.'
+        form.elements.nom.focus()
+        return
+      }
+      const validation = validerNumero(champNumero.value)
+      if (!validation.ok) {
+        erreurBoite.textContent = validation.erreur
+        champNumero.setAttribute('aria-invalid', 'true')
+        champNumero.focus()
+        return
+      }
+
+      const bouton = form.querySelector('button[type="submit"]')
+      const libelleInitial = bouton.textContent
+      envoiEnCours = true
+      bouton.disabled = true
+      bouton.textContent = 'Envoi…'
+      form.setAttribute('aria-busy', 'true')
+
+      try {
+        const res = await fetch('/api/boutique', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ article, nom, numero: validation.numero }),
+        })
+        let corps = null
+        try { corps = await res.json() } catch { /* réponse illisible */ }
+        if (!res.ok || !corps || !corps.commande) {
+          erreurBoite.textContent = (corps && corps.erreur)
+            || `La boutique n'a pas pu enregistrer la commande (erreur ${res.status}).`
+          return
+        }
+        DONNEES[corps.commande.code] = corps.commande
+        form.classList.remove('visible')
+        monoArticleOuvert = null
+        form.reset()
+        afficherConfirmation(corps.commande, corps.sms)
+        rendreCommandes()
+        document.getElementById('confirmation').scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+      } catch {
+        erreurBoite.textContent = 'Réseau indisponible — vérifiez votre connexion puis réessayez.'
+      } finally {
+        envoiEnCours = false
+        bouton.disabled = false
+        bouton.textContent = libelleInitial
+        form.removeAttribute('aria-busy')
+      }
     })
   })
+}
+
+function afficherConfirmation(commande, sms) {
+  const boite = document.getElementById('confirmation')
+  const smsOk = Boolean(sms && sms.ok)
+  const detail = !smsOk && sms && sms.erreur ? ` (${echapper(sms.erreur)})` : ''
+  boite.innerHTML =
+    `Commande <b>${echapper(commande.code)}</b> enregistrée — ` +
+    (smsOk
+      ? 'le SMS de confirmation part vers votre téléphone.'
+      : `le SMS de confirmation n'a pas pu partir${detail}, mais votre commande reste valable.`) +
+    ` <button type="button" class="copier" data-copier="PAYE ${echapper(commande.code)}">` +
+    `Copier « PAYE ${echapper(commande.code)} »</button>`
+  boite.classList.add('visible')
 }
 
 function etapePayement(c) {
   return `
     <ol class="steps">
       <li>Payez <b>${ar(c.prix)}</b> par mobile money (le numéro est dans le SMS reçu).</li>
-      <li>Répondez au même SMS avec : <b>PAYE ${c.code}</b></li>
+      <li>Répondez au même SMS avec : <b>PAYE ${echapper(c.code)}</b></li>
       <li>Cette page passe toute seule à « payée ».</li>
     </ol>`
+}
+
+function jalonsCommande(c) {
+  const payee = c.statut === 'PAYEE'
+  const smsEchec = Boolean(c.sms_erreur)
+  const smsParti = Boolean(c.sms_task) && !smsEchec
+  const jalons = [
+    { etat: 'fait', libelle: 'Commande reçue' },
+    smsEchec
+      ? { etat: 'echec', libelle: 'SMS de confirmation non parti' }
+      : { etat: smsParti ? 'fait' : '', libelle: smsParti ? 'SMS de confirmation envoyé' : 'SMS de confirmation en préparation' },
+    payee
+      ? { etat: 'fait', libelle: 'Paiement reçu' }
+      : { etat: '', libelle: 'Paiement en attente' },
+  ]
+  return `<div class="jalons" aria-label="Étapes de la commande">` +
+    jalons.map(j => `<span class="jalon ${j.etat}"><b>${j.libelle}</b></span>`).join('') +
+    `</div>`
 }
 
 function rendreCommandes() {
   const boite = document.getElementById('commandes')
   const liste = Object.values(DONNEES).sort((a, b) => (a.cree_le < b.cree_le ? 1 : -1))
+  const signature = JSON.stringify(liste)
+  if (signature === dernierRenduJson) return
+  dernierRenduJson = signature
+
   if (liste.length === 0) {
     boite.innerHTML = '<div class="vide">Aucune commande pour l\'instant — choisissez un article ci-dessus.</div>'
   } else {
     boite.innerHTML = liste.map(c => {
       const payee = c.statut === 'PAYEE'
-      let ligneSms = ''
-      if (c.sms_erreur) ligneSms = `<div class="sms echec">SMS non parti : ${c.sms_erreur} — la commande reste valable, réglez quand même par mobile money.</div>`
-      else ligneSms = `<div class="sms">SMS de confirmation ${c.sms_task ? 'sur la route' : 'en préparation'}…</div>`
+      const ligneSms = c.sms_erreur
+        ? `<div class="sms echec">SMS non parti : ${echapper(c.sms_erreur)} — la commande reste valable, réglez quand même par mobile money.</div>`
+        : `<div class="sms">SMS de confirmation ${c.sms_task ? 'envoyé' : 'en préparation'}…</div>`
+      const action = payee
+        ? `<div class="payee-block">Merci ! Votre commande est payée, elle part à l'atelier aujourd'hui.</div>`
+        : `${etapePayement(c)}${ligneSms}
+           <button type="button" class="copier" data-copier="PAYE ${echapper(c.code)}">Copier « PAYE ${echapper(c.code)} »</button>`
       return `
-      <div class="commande" data-code="${c.code}">
+      <div class="commande" data-code="${echapper(c.code)}">
         <div class="haut">
           <div>
-            <div class="code">${c.code}</div>
-            <div style="color:var(--encre-douce);font-size:14px;">${c.article} — ${ar(c.prix)} — pour ${c.nom} (${masquerNumero(c.numero)})</div>
+            <div class="code">${echapper(c.code)}</div>
+            <div style="color:var(--encre-douce);font-size:14px;">${echapper(c.article)} — ${ar(c.prix)} — pour ${echapper(c.nom)} (${echapper(masquerNumero(c.numero))})</div>
           </div>
           <div class="etiquette ${payee ? 'payee' : 'attente'}">${payee ? 'Payée' : 'En attente de paiement'}</div>
         </div>
-        ${payee
-          ? `<div class="payee-block">Merci ! Votre commande est payée, elle part à l'atelier aujourd'hui.</div>`
-          : etapePayement(c) + ligneSms}
+        ${jalonsCommande(c)}
+        ${action}
       </div>`
     }).join('')
   }
@@ -229,20 +490,56 @@ function rendreJournal(liste) {
   const journal = document.getElementById('journal')
   const lignes = []
   for (const c of liste.slice(0, 8)) {
-    if (c.sms_erreur) lignes.push(`${c.cree_le.slice(11, 16)} — ${c.code} · confirmation SMS échouée (${c.sms_erreur})`)
-    else if (c.sms_task) lignes.push(`${c.cree_le.slice(11, 16)} — ${c.code} · confirmation SMS envoyée`)
-    if (c.paye_le) lignes.push(`${c.paye_le.slice(11, 19)} — ${c.code} · paiement confirmé par SMS (de ${masquerNumero(c.paye_par || '')})`)
+    if (c.sms_erreur) lignes.push(`${echapper(c.cree_le.slice(11, 16))} — ${echapper(c.code)} · confirmation SMS échouée (${echapper(c.sms_erreur)})`)
+    else if (c.sms_task) lignes.push(`${echapper(c.cree_le.slice(11, 16))} — ${echapper(c.code)} · confirmation SMS envoyée`)
+    if (c.paye_le) lignes.push(`${echapper(c.paye_le.slice(11, 19))} — ${echapper(c.code)} · paiement confirmé par SMS (de ${echapper(masquerNumero(c.paye_par || ''))})`)
   }
   if (lignes.length === 0) { boite.style.display = 'none'; return }
   boite.style.display = ''
   journal.innerHTML = lignes.map(l => `<div>${l}</div>`).join('')
 }
 
+/* --- copie du code de paiement, sans dépendre d'un script externe --- */
+async function copierTexte(texte) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(texte)
+      return true
+    }
+  } catch { /* on tente la méthode historique */ }
+  const zone = document.createElement('textarea')
+  zone.value = texte
+  zone.setAttribute('readonly', '')
+  zone.style.position = 'fixed'
+  zone.style.opacity = '0'
+  document.body.appendChild(zone)
+  zone.select()
+  let reussi = false
+  try { reussi = document.execCommand('copy') } catch { reussi = false }
+  document.body.removeChild(zone)
+  return reussi
+}
+
+document.addEventListener('click', async e => {
+  const bouton = e.target.closest('button.copier')
+  if (!bouton) return
+  const texte = bouton.dataset.copier || ''
+  if (!texte) return
+  if (!bouton.dataset.libelle) bouton.dataset.libelle = bouton.textContent
+  const reussi = await copierTexte(texte)
+  bouton.textContent = reussi ? 'Copié ✓' : 'Copie impossible — sélectionnez le texte'
+  clearTimeout(bouton._minuteur)
+  bouton._minuteur = setTimeout(() => {
+    bouton.textContent = bouton.dataset.libelle
+  }, 2000)
+})
+
 /* --- la page écoute : elle relit ses commandes, c'est tout son secret --- */
 async function rafraichir() {
   if (document.hidden) return
   try {
     const res = await fetch('/api/boutique', { cache: 'no-store' })
+    if (!res.ok) return
     const corps = await res.json()
     for (const c of corps.commandes || []) DONNEES[c.code] = c
     rendreCommandes()

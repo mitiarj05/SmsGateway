@@ -152,10 +152,25 @@ const examen = async () => {
       assert.match(r.corps.raison, /inconnue/)
     })
 
-  await test('numéro invalide refusé à la création',
+  await test('numéro invalide refusé à la création (chiffres insuffisants)',
     appel('POST', '/api/boutique', { nom: 'X', numero: '06123456', article: 'vanille' }),
     (r) => {
       assert.equal(r.statut, 400)
+      assert.match(r.corps.erreur, /exactement 10 chiffres/)
+    })
+
+  await test('préfixe inconnu refusé explicitement (061…)',
+    appel('POST', '/api/boutique', { nom: 'X', numero: '0612345678', article: 'vanille' }),
+    (r) => {
+      assert.equal(r.statut, 400)
+      assert.match(r.corps.erreur, /032, 033, 034 ou 038/)
+    })
+
+  await test('préfixe mobile valide accepté (032…)',
+    appel('POST', '/api/boutique', { nom: 'Rasoa', numero: '0321234567', article: 'soie' }),
+    (r) => {
+      assert.equal(r.statut, 201)
+      assert.equal(r.corps.commande.numero, '+261321234567')
     })
 
   console.log('')

@@ -27,12 +27,41 @@ async function lireCorpsBrut(req) {
   return brut
 }
 
-/** 0341234567 / +261 34 12 345 67 → +261341234567. */
-function normaliserNumero(brut) {
-  const nettoye = String(brut || '').replace(/[\s.\-()]/g, '')
-  const match = /^(?:\+261|0)(3[0-9])\d{7}$/.exec(nettoye)
-  if (!match) return null
-  return '+261' + nettoye.slice(-9)
+const PREFIXES_MOBILES = ['032', '033', '034', '038']
+
+/**
+ * Mêmes règles que la passerelle : 10 chiffres locaux, préfixes mobiles
+ * 032/033/034/038 acceptés uniquement. Renvoie le numéro international
+ * (+261…) pour l'envoi, ou une erreur explicite prête à afficher.
+ */
+function validerNumero(brut) {
+  const texte = typeof brut === 'string' ? brut.trim() : ''
+  if (!texte) {
+    return { ok: false, numero: '', erreur: 'Saisissez un numéro de téléphone.' }
+  }
+  if (!/^[0-9+\s().\-/]+$/.test(texte)) {
+    return { ok: false, numero: '', erreur: 'Le numéro ne doit contenir que des chiffres.' }
+  }
+  const chiffres = texte.replace(/\D/g, '')
+  let local = chiffres
+  if (chiffres.startsWith('00261')) {
+    local = '0' + chiffres.slice(5)
+  } else if (chiffres.startsWith('261')) {
+    local = chiffres.slice(3)
+    if (local.length === 9) local = '0' + local
+  }
+  if (!/^0\d{9}$/.test(local)) {
+    const nombre = local.replace(/\D/g, '').length
+    return {
+      ok: false,
+      numero: '',
+      erreur: `Le numéro doit contenir exactement 10 chiffres (${nombre} saisi${nombre > 1 ? 's' : ''}).`,
+    }
+  }
+  if (!PREFIXES_MOBILES.some((prefixe) => local.startsWith(prefixe))) {
+    return { ok: false, numero: '', erreur: 'Le numéro doit commencer par 032, 033, 034 ou 038.' }
+  }
+  return { ok: true, numero: '+261' + local.slice(1), erreur: '' }
 }
 
 function nettoyerTexte(brut, maximum) {
@@ -93,15 +122,15 @@ async function creerCommande(req, res) {
     return repondre(res, 400, { erreur: 'Corps illisible' })
   }
   const nom = nettoyerTexte(corps && corps.nom, 80)
-  const numero = normaliserNumero(corps && corps.numero)
+  const validationNumero = validerNumero(corps && corps.numero)
   const article = magasin.CATALOGUE.find((a) => a.id === (corps && corps.article)) || null
   if (!nom) return repondre(res, 400, { erreur: 'Le champ "nom" est obligatoire' })
-  if (!numero) {
-    return repondre(res, 400, { erreur: 'Numéro invalide : format malgache attendu (ex. 034 12 345 67)' })
+  if (!validationNumero.ok) {
+    return repondre(res, 400, { erreur: validationNumero.erreur })
   }
   if (!article) return repondre(res, 400, { erreur: 'Article inconnu' })
 
-  const commande = await magasin.creer({ nom, numero, articleId: article.id })
+  const commande = await magasin.creer({ nom, numero: validationNumero.numero, articleId: article.id })
   const resultatSms = await smstsika.envoyerConfirmation(commande, article)
   await magasin.noterEnvoiSms(commande.code, resultatSms)
   const versionFinale = await magasin.parCode(commande.code)
