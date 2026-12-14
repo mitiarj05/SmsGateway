@@ -165,16 +165,29 @@ export default function PageParametres() {
     }
   }
 
-  async function revoquerClient(id: string, nom: string) {
-    if (!window.confirm(`Révoquer la clé « ${nom} » ?`)) return
+  async function supprimerClient(id: string, nom: string) {
+    if (
+      !window.confirm(
+        `Supprimer définitivement « ${nom} » ?\n\n` +
+          'Ses appareils, SMS, historique, facturation et son compte de connexion ' +
+          'seront supprimés. Cette action est irréversible.'
+      )
+    ) {
+      return
+    }
     try {
       const res = await fetch(`/api/api-clients/${id}`, { method: 'DELETE' })
       const data = await res.json().catch(() => ({}))
       if (res.ok) {
-        afficherNotification('succes', 'Clé révoquée')
+        afficherNotification(
+          'succes',
+          data.compte_supprime === false
+            ? 'Client supprimé, mais son compte de connexion n’a pas pu l’être.'
+            : 'Client supprimé définitivement'
+        )
         await charger()
       } else {
-        afficherNotification('erreur', data.error ?? 'Révocation impossible')
+        afficherNotification('erreur', data.error ?? 'Suppression impossible')
       }
     } catch {
       afficherNotification('erreur', 'Erreur réseau')
@@ -386,7 +399,7 @@ export default function PageParametres() {
                           ? <Loader2 className="h-4 w-4 animate-spin" />
                           : clesRevelees[c.id] ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </button>
-                      <button onClick={() => revoquerClient(c.id, c.nom)} title="Révoquer"
+                      <button onClick={() => supprimerClient(c.id, c.nom)} title="Supprimer définitivement le client"
                         className="flex h-7 w-7 items-center justify-center rounded-full text-stone-500 hover:bg-white hover:text-rose-500 dark:hover:bg-zinc-700">
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -410,7 +423,7 @@ export default function PageParametres() {
 
             <div className="mt-4 flex items-center justify-between">
               <p className="text-[11px] text-stone-500">
-                {clients.length} clés actives — affichées une seule fois à la création.
+                {clients.length} client{clients.length === 1 ? '' : 's'} — la corbeille supprime définitivement toutes ses données.
               </p>
               <button onClick={creerClient} disabled={creationEnCours || !nomClient.trim()} className="survol-brillance inline-flex items-center gap-1.5 rounded-full bg-[#2563EB] px-4 py-2 text-[12px] font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50">
                 <Plus className="h-3.5 w-3.5" /> Créer

@@ -123,12 +123,25 @@ export default function PageClientsAdmin() {
     }
   }
 
-  async function revoquerClient(id: string, nom: string) {
-    if (!window.confirm(`Révoquer l'accès de « ${nom} » ?`)) return
+  async function supprimerClient(id: string, nom: string) {
+    if (
+      !window.confirm(
+        `Supprimer définitivement « ${nom} » ?\n\n` +
+          'Ses appareils, SMS, historique, facturation et son compte de connexion ' +
+          'seront supprimés. Cette action est irréversible.'
+      )
+    ) {
+      return
+    }
     try {
       const res = await fetch(`/api/api-clients/${id}`, { method: 'DELETE' })
-      if (res.ok) await charger()
-      else setErreur('Révocation impossible')
+      const data = await res.json().catch(() => ({}))
+      if (res.ok) {
+        if (data.compte_supprime === false) {
+          setErreur('Client supprimé, mais son compte de connexion n’a pas pu l’être.')
+        }
+        await charger()
+      } else setErreur(data.error ?? 'Suppression impossible')
     } catch {
       setErreur('Erreur réseau')
     }
@@ -271,9 +284,9 @@ export default function PageClientsAdmin() {
                     className="rounded-lg px-2 py-1 text-[11px] font-semibold text-stone-500 hover:bg-amber-50 hover:text-amber-600 dark:hover:bg-amber-500/10">
                     {c.suspendu ? 'Réactiver' : 'Suspendre'}
                   </button>
-                  <button onClick={() => revoquerClient(c.id, c.nom)} title="Révoquer l'accès"
+                  <button onClick={() => supprimerClient(c.id, c.nom)} title="Supprimer définitivement le client"
                     className="rounded-lg px-2 py-1 text-[11px] font-semibold text-stone-500 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10">
-                    Révoquer
+                    Supprimer
                   </button>
                 </div>
 

@@ -38,7 +38,14 @@ export async function GET(
   }
 }
 
-/** DELETE /api/api-clients/[id] — révoque une clé API */export async function DELETE(
+/**
+ * DELETE /api/api-clients/[id] — supprime définitivement un client.
+ *
+ * Aucune cascade n'est déclarée en base : on supprime donc les dépendances
+ * dans l'ordre (réponses, événements, facturation, tâches, appareils), puis
+ * la fiche client, puis le compte de connexion Supabase s'il est lié.
+ */
+export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
@@ -47,34 +54,110 @@ export async function GET(
 
     const { data: existant, error: erreurRecup } = await supabaseAdmin
       .from('client')
-      .select('id')
+      .select('id, nom, email, id_utilisateur')
       .eq('id', id)
       .single()
 
     if (erreurRecup || !existant) {
-      return NextResponse.json({ error: 'Clé introuvable' }, { status: 404 })
+      return NextResponse.json({ error: 'Client introuvable' }, { status: 404 })
     }
 
-    // Détacher les tâches liées (clé étrangère) en gardant l'historique.
-    const { error: erreurDetachement } = await supabaseAdmin
-      .from('tache')
-      .update({ id_client: null })
+    const echec = (etape: string, message: string) =>
+      NextResponse.json(
+        { error: `Suppression impossible (${etape}) : ${message}` },
+        { status: 500 }
+      )
+
+    // Appareils du client : leurs tâches/réponses doivent partir avant eux.
+    const { data: appareils } = await supabaseAdmin
+      .from('appareil')
+      .select('id')
       .eq('id_client', id)
+    const idsAppareils = (appareils ?? []).map((a) => a.id)
 
-    if (erreurDetachement) {
-      return NextResponse.json({ error: erreurDetachement.message }, { status: 500 })
+    // 1. SMS reçus (par client, puis par appareil pour les anciennes lignes
+    //    détachées lors d'une révocation précédente).
+    const { error: erreurReponses } = await supabaseAdmin
+      .from('reponse')
+      .delete()
+      .eq('id_client', id)
+    if (erreurReponses) return echec('SMS reçus', erreurReponses.message)
+    if (idsAppareils.length > 0) {
+      const { error } = await supabaseAdmin
+        .from('reponse')
+        .delete()
+        .in('id_appareil', idsAppareils)
+      if (error) return echec('SMS reçus (appareils)', error.message)
     }
 
-    const { error } = await supabaseAdmin
+    // 2. Événements en attente des intégrations.
+    const { error: erreurEvenements } = await supabaseAdmin
+      .from('evenement')
+      .delete()
+      .eq('id_client', id)
+    if (erreurEvenements) return echec('événements', erreurEvenements.message)
+
+    // 3. Facturation (colonne id_client NOT NULL : elle doit partir).
+    const { error: erreurFacturation } = await supabaseAdmin
+      .from('facturation')
+      .delete()
+      .eq('id_client', id)
+    if (erreurFacturation) return echec('facturation', erreurFacturation.message)
+
+    // 4. Tâches (par client, puis par appareil).
+    const { error: erreurTaches } = await supabaseAdmin
+      .from('tache')
+      .delete()
+      .eq('id_client', id)
+    if (erreurTaches) return echec('tâches', erreurTaches.message)
+    if (idsAppareils.length > 0) {
+      const { error } = await supabaseAdmin
+        .from('tache')
+        .delete()
+        .in('id_appareil', idsAppareils)
+      if (error) return echec('tâches (appareils)', error.message)
+    }
+
+    // 5. Appareils passerelles.
+    const { error: erreurAppareils } = await supabaseAdmin
+      .from('appareil')
+      .delete()
+      .eq('id_client', id)
+    if (erreurAppareils) return echec('appareils', erreurAppareils.message)
+
+    // 6. La fiche client elle-même.
+    const { error: erreurClient } = await supabaseAdmin
       .from('client')
       .delete()
       .eq('id', id)
+    if (erreurClient) return echec('client', erreurClient.message)
 
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 })
+    // 7. Le compte de connexion Supabase et ses codes d'inscription.
+    let compteSupprime = true
+    if (existant.id_utilisateur) {
+      await supabaseAdmin
+        .from('validation')
+        .delete()
+        .eq('id_utilisateur', existant.id_utilisateur)
+      const { error } = await supabaseAdmin.auth.admin.deleteUser(existant.id_utilisateur)
+      compteSupprime = !error || /not found|introuvable/i.test(error.message)
+      if (error && !compteSupprime) {
+        console.warn(
+          `[api-clients] client ${id} supprimé, compte ${existant.id_utilisateur} non supprimé : ${error.message}`
+        )
+      }
     }
 
-    return NextResponse.json({ message: 'Clé révoquée', id })
+    // Ancienne demande d'accès liée à l'e-mail (comptes historiques).
+    if (existant.email) {
+      await supabaseAdmin.from('demande').delete().ilike('contact', existant.email)
+    }
+
+    return NextResponse.json({
+      message: 'Client supprimé définitivement',
+      id,
+      compte_supprime: compteSupprime,
+    })
   } catch {
     return NextResponse.json({ error: 'Erreur interne' }, { status: 500 })
   }
