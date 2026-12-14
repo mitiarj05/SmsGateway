@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { Fragment, useState, useEffect } from 'react'
 import { Calendar, ShieldCheck, ArrowUpRight } from 'lucide-react'
 import CoquilleEspace from '../../../composants/CoquilleEspace'
 import GraphiqueConsommationQuotidienne, { ItemConsommation } from '../../../composants/GraphiqueConsommationQuotidienne'
@@ -25,11 +25,23 @@ function libelleMois(id: string): string {
   return brut.charAt(0).toUpperCase() + brut.slice(1)
 }
 
+/** Les `nb` derniers mois (AAAA-MM) en partant de `base`, du plus récent au plus ancien. */
+function moisPrecedents(base: string, nb: number): string[] {
+  const [annee, numero] = base.split('-').map(Number)
+  return Array.from({ length: nb }, (_, i) => {
+    const d = new Date(Date.UTC(annee, numero - 1 - i, 1))
+    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`
+  })
+}
+
+const PRIX_SMS_AR = 100
+
 export default function PageFacturationEspace() {
   const [conso, setConso] = useState<ConsoMensuelle | null>(null)
+  const [historique, setHistorique] = useState<ConsoMensuelle[]>([])
   const [compteursJours, setCompteursJours] = useState<Record<string, number>>({})
   const [mois, setMois] = useState(moisCourantId())
-  const [detailOuvert, setDetailOuvert] = useState(false)
+  const [detailOuvert, setDetailOuvert] = useState<string | null>(null)
 
   const idMois = mois
   const nomMois = libelleMois(idMois)
@@ -68,6 +80,45 @@ export default function PageFacturationEspace() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idMois])
 
+  // Historique : les 6 derniers mois + le mois sélectionné (même plus ancien).
+  useEffect(() => {
+    const moisACharger = Array.from(
+      new Set([...moisPrecedents(moisCourantId(), 6), idMois])
+    ).sort().reverse()
+    let annule = false
+    Promise.all(
+      moisACharger.map((m) =>
+        fetch(`/api/espace/facturation?mois=${m}`, { cache: 'no-store' })
+          .then((r) => r.json())
+          .catch(() => null)
+      )
+    ).then((reponses) => {
+      if (annule) return
+      const releves: ConsoMensuelle[] = reponses
+        .filter((d) => d && typeof d.total_facture === 'number' && typeof d.mois === 'string')
+        .map((d) => ({
+          mois: d.mois as string,
+          total_facture: d.total_facture ?? 0,
+          sms_envoye: d.sms_envoye ?? 0,
+          sms_recu: d.sms_recu ?? 0,
+          echec: d.echec ?? 0,
+        }))
+        // On n'encombre pas l'historique avec des mois vides : on garde le
+        // mois courant, le mois sélectionné et ceux qui ont une activité.
+        .filter(
+          (r) =>
+            r.mois === moisCourantId() ||
+            r.mois === idMois ||
+            r.total_facture > 0 ||
+            r.sms_recu > 0
+        )
+        .sort((a, b) => b.mois.localeCompare(a.mois))
+      setHistorique(releves)
+    })
+    return () => { annule = true }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idMois])
+
   const total = conso?.total_facture ?? 0
   const envoyes = conso?.sms_envoye ?? 0
   const recus = conso?.sms_recu ?? 0
@@ -97,7 +148,7 @@ export default function PageFacturationEspace() {
     valeur: compteursJours[j.cle] ?? 0,
   }))
 
-  const estimation = (total * 100).toLocaleString('fr-FR')
+  const estimation = (total * PRIX_SMS_AR).toLocaleString('fr-FR')
   const projectionJour = new Date().toLocaleString('fr-FR', { day: '2-digit', month: '2-digit' })
 
   return (
@@ -164,9 +215,14 @@ export default function PageFacturationEspace() {
             donnees={donneesGraphique}
           />
 
-          {/* Card 3 : Historique des relevés (mois courant réel uniquement) */}
+          {/* Card 3 : Historique des relevés */}
           <div className="rounded-2xl border border-[#1C1917]/10 bg-white shadow-card p-6 dark:bg-zinc-900 dark:border-zinc-800 space-y-4">
-            <h2 className="text-sm font-bold text-[#1C1917] dark:text-white">Historique des relevés</h2>
+            <div>
+              <h2 className="text-sm font-bold text-[#1C1917] dark:text-white">Historique des relevés</h2>
+              <p className="mt-1 text-[11px] text-stone-500 dark:text-stone-400">
+                Coût estimé : {PRIX_SMS_AR} Ar par SMS créé. Le mois en cours reste provisoire jusqu'à sa clôture.
+              </p>
+            </div>
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
@@ -181,31 +237,64 @@ export default function PageFacturationEspace() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#1C1917]/10 dark:divide-zinc-800">
-                  <tr className="text-stone-700 dark:text-zinc-300">
-                    <td className="py-3.5 pr-4 font-bold text-[#1C1917] dark:text-white">{nomMois}</td>
-                    <td className="py-3.5 pr-4 font-mono">{envoyes.toLocaleString('fr-FR')}</td>
-                    <td className="py-3.5 pr-4 font-mono">{recus}</td>
-                    <td className="py-3.5 pr-4 font-semibold">— en cours</td>
-                    <td className="py-3.5 pr-4">
-                      <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[10.5px] font-bold text-amber-600 dark:bg-amber-500/10 dark:text-amber-400">En cours</span>
-                    </td>
-                    <td className="py-3.5 text-right">
-                      <button
-                        onClick={() => setDetailOuvert((v) => !v)}
-                        className="rounded-full border border-[#1C1917]/10 px-3.5 py-1 text-[11px] font-semibold text-stone-600 hover:bg-stone-100 dark:border-zinc-700 dark:text-zinc-300"
-                      >
-                        {detailOuvert ? 'Masquer' : 'Détails'}
-                      </button>
-                    </td>
-                  </tr>
-                  {detailOuvert && (
-                    <tr className="bg-stone-100 dark:bg-zinc-800/40">
-                      <td colSpan={6} className="px-4 py-3 text-[11px] text-stone-600 dark:text-zinc-400">
-                        Échecs : <b>{conso?.echec ?? 0}</b> ·
-                        Unités facturées : <b>{conso?.total_facture ?? 0}</b>
+                  {historique.length === 0 && (
+                    <tr>
+                      <td colSpan={6} className="py-6 text-center text-xs text-stone-500 dark:text-stone-400">
+                        Aucun relevé disponible pour le moment.
                       </td>
                     </tr>
                   )}
+                  {historique.map((r) => {
+                    const enCours = r.mois === moisCourantId()
+                    const cout = (r.total_facture * PRIX_SMS_AR).toLocaleString('fr-FR')
+                    const ouvert = detailOuvert === r.mois
+                    return (
+                      <Fragment key={r.mois}>
+                        <tr className="text-stone-700 dark:text-zinc-300">
+                          <td className="py-3.5 pr-4 font-bold text-[#1C1917] dark:text-white">
+                            {libelleMois(r.mois)}
+                            {r.mois === idMois && (
+                              <span className="ml-2 rounded-full bg-[#2563EB]/10 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-wide text-[#2563EB] dark:bg-blue-500/15 dark:text-blue-300">
+                                sélection
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-3.5 pr-4 font-mono">{r.sms_envoye.toLocaleString('fr-FR')}</td>
+                          <td className="py-3.5 pr-4 font-mono">{r.sms_recu}</td>
+                          <td className="py-3.5 pr-4 font-semibold">
+                            {enCours ? `≈ ${cout} Ar` : `${cout} Ar`}
+                          </td>
+                          <td className="py-3.5 pr-4">
+                            {enCours ? (
+                              <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[10.5px] font-bold text-amber-600 dark:bg-amber-500/10 dark:text-amber-400">
+                                En cours
+                              </span>
+                            ) : (
+                              <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10.5px] font-bold text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400">
+                                Clôturé
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-3.5 text-right">
+                            <button
+                              onClick={() => setDetailOuvert(ouvert ? null : r.mois)}
+                              className="rounded-full border border-[#1C1917]/10 px-3.5 py-1 text-[11px] font-semibold text-stone-600 hover:bg-stone-100 dark:border-zinc-700 dark:text-zinc-300"
+                            >
+                              {ouvert ? 'Masquer' : 'Détails'}
+                            </button>
+                          </td>
+                        </tr>
+                        {ouvert && (
+                          <tr className="bg-stone-100 dark:bg-zinc-800/40">
+                            <td colSpan={6} className="px-4 py-3 text-[11px] text-stone-600 dark:text-zinc-400">
+                              Échecs : <b>{r.echec}</b> ·
+                              Unités facturées : <b>{r.total_facture}</b>
+                            </td>
+                          </tr>
+                        )}
+                      </Fragment>
+                    )
+                  })}
                 </tbody>
               </table>
             </div>

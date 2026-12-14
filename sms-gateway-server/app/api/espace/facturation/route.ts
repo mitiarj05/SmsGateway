@@ -3,6 +3,12 @@ import { supabaseAdmin } from '@/lib/supabase-serveur'
 import { resoudreApplicationEspace } from '@/lib/espace-auth'
 import { moisActuel, debutMoisIso } from '@/lib/facturation'
 
+/** Premier instant du mois suivant : borne haute exclue de la période. */
+function debutMoisSuivantIso(mois: string): string {
+  const [annee, numero] = mois.split('-').map(Number)
+  return new Date(Date.UTC(annee, numero, 1)).toISOString()
+}
+
 /**
  * GET /api/espace/facturation?mois=AAAA-MM — conso du client connecté uniquement.
  */
@@ -20,18 +26,22 @@ export async function GET(request: NextRequest) {
       )
     }
     const debut = debutMoisIso(brut)
+    const fin = debutMoisSuivantIso(brut)
     const [total, envoyes, echecs, recus, app] = await Promise.all([
       supabaseAdmin.from('tache').select('id', { count: 'exact', head: true })
-        .eq('id_client', idApplication).gte('date_creation', debut)
+        .eq('id_client', idApplication).gte('date_creation', debut).lt('date_creation', fin)
         .then((r) => r.count ?? 0),
       supabaseAdmin.from('tache').select('id', { count: 'exact', head: true })
-        .eq('id_client', idApplication).eq('statut', 'ENVOYE').gte('date_creation', debut)
+        .eq('id_client', idApplication).eq('statut', 'ENVOYE')
+        .gte('date_creation', debut).lt('date_creation', fin)
         .then((r) => r.count ?? 0),
       supabaseAdmin.from('tache').select('id', { count: 'exact', head: true })
-        .eq('id_client', idApplication).eq('statut', 'ECHOUE').gte('date_creation', debut)
+        .eq('id_client', idApplication).eq('statut', 'ECHOUE')
+        .gte('date_creation', debut).lt('date_creation', fin)
         .then((r) => r.count ?? 0),
       supabaseAdmin.from('reponse').select('id', { count: 'exact', head: true })
-        .eq('id_client', idApplication).gte('date_reception', debut)
+        .eq('id_client', idApplication)
+        .gte('date_reception', debut).lt('date_reception', fin)
         .then((r) => r.count ?? 0),
       supabaseAdmin.from('client').select('nom')
         .eq('id', idApplication).single(),
