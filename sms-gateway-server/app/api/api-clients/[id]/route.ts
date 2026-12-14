@@ -52,11 +52,15 @@ export async function DELETE(
   try {
     const { id } = await params
 
-    const { data: existant, error: erreurRecup } = await supabaseAdmin
-      .from('client')
-      .select('id, nom, email, id_utilisateur')
-      .eq('id', id)
-      .single()
+    // Fiche et appareils en parallèle : deux lectures indépendantes.
+    const [{ data: existant, error: erreurRecup }, { data: appareils }] = await Promise.all([
+      supabaseAdmin
+        .from('client')
+        .select('id, nom, email, id_utilisateur')
+        .eq('id', id)
+        .single(),
+      supabaseAdmin.from('appareil').select('id').eq('id_client', id),
+    ])
 
     if (erreurRecup || !existant) {
       return NextResponse.json({ error: 'Client introuvable' }, { status: 404 })
@@ -69,81 +73,63 @@ export async function DELETE(
       )
 
     // Appareils du client : leurs tâches/réponses doivent partir avant eux.
-    const { data: appareils } = await supabaseAdmin
-      .from('appareil')
-      .select('id')
-      .eq('id_client', id)
     const idsAppareils = (appareils ?? []).map((a) => a.id)
 
-    // 1. SMS reçus (par client, puis par appareil pour les anciennes lignes
-    //    détachées lors d'une révocation précédente).
-    const { error: erreurReponses } = await supabaseAdmin
-      .from('reponse')
-      .delete()
-      .eq('id_client', id)
-    if (erreurReponses) return echec('SMS reçus', erreurReponses.message)
-    if (idsAppareils.length > 0) {
-      const { error } = await supabaseAdmin
-        .from('reponse')
-        .delete()
-        .in('id_appareil', idsAppareils)
-      if (error) return echec('SMS reçus (appareils)', error.message)
-    }
+    // 1. Données indépendantes supprimées EN PARALLÈLE (le gros du temps) :
+    //    SMS reçus (par client, puis par appareil pour les anciennes lignes
+    //    détachées lors d'une révocation précédente), événements, facturation.
+    const [resReponsesClient, resReponsesAppareils, resEvenements, resFacturation] =
+      await Promise.all([
+        supabaseAdmin.from('reponse').delete().eq('id_client', id),
+        idsAppareils.length > 0
+          ? supabaseAdmin.from('reponse').delete().in('id_appareil', idsAppareils)
+          : Promise.resolve({ error: null }),
+        supabaseAdmin.from('evenement').delete().eq('id_client', id),
+        supabaseAdmin.from('facturation').delete().eq('id_client', id),
+      ])
+    if (resReponsesClient.error) return echec('SMS reçus', resReponsesClient.error.message)
+    if (resReponsesAppareils.error) return echec('SMS reçus (appareils)', resReponsesAppareils.error.message)
+    if (resEvenements.error) return echec('événements', resEvenements.error.message)
+    if (resFacturation.error) return echec('facturation', resFacturation.error.message)
 
-    // 2. Événements en attente des intégrations.
-    const { error: erreurEvenements } = await supabaseAdmin
-      .from('evenement')
-      .delete()
-      .eq('id_client', id)
-    if (erreurEvenements) return echec('événements', erreurEvenements.message)
+    // 2. Tâches (par client, puis par appareil), également en parallèle.
+    const [resTachesClient, resTachesAppareils] = await Promise.all([
+      supabaseAdmin.from('tache').delete().eq('id_client', id),
+      idsAppareils.length > 0
+        ? supabaseAdmin.from('tache').delete().in('id_appareil', idsAppareils)
+        : Promise.resolve({ error: null }),
+    ])
+    if (resTachesClient.error) return echec('tâches', resTachesClient.error.message)
+    if (resTachesAppareils.error) return echec('tâches (appareils)', resTachesAppareils.error.message)
 
-    // 3. Facturation (colonne id_client NOT NULL : elle doit partir).
-    const { error: erreurFacturation } = await supabaseAdmin
-      .from('facturation')
-      .delete()
-      .eq('id_client', id)
-    if (erreurFacturation) return echec('facturation', erreurFacturation.message)
-
-    // 4. Tâches (par client, puis par appareil).
-    const { error: erreurTaches } = await supabaseAdmin
-      .from('tache')
-      .delete()
-      .eq('id_client', id)
-    if (erreurTaches) return echec('tâches', erreurTaches.message)
-    if (idsAppareils.length > 0) {
-      const { error } = await supabaseAdmin
-        .from('tache')
-        .delete()
-        .in('id_appareil', idsAppareils)
-      if (error) return echec('tâches (appareils)', error.message)
-    }
-
-    // 5. Appareils passerelles.
+    // 3. Appareils passerelles.
     const { error: erreurAppareils } = await supabaseAdmin
       .from('appareil')
       .delete()
       .eq('id_client', id)
     if (erreurAppareils) return echec('appareils', erreurAppareils.message)
 
-    // 6. La fiche client elle-même.
+    // 4. La fiche client elle-même.
     const { error: erreurClient } = await supabaseAdmin
       .from('client')
       .delete()
       .eq('id', id)
     if (erreurClient) return echec('client', erreurClient.message)
 
-    // 7. Le compte de connexion Supabase et ses codes d'inscription.
+    // 5. Le compte de connexion Supabase et ses codes d'inscription,
+    //    supprimés ensemble.
     let compteSupprime = true
-    if (existant.id_utilisateur) {
-      await supabaseAdmin
-        .from('validation')
-        .delete()
-        .eq('id_utilisateur', existant.id_utilisateur)
-      const { error } = await supabaseAdmin.auth.admin.deleteUser(existant.id_utilisateur)
+    const idUtilisateur = existant.id_utilisateur
+    if (idUtilisateur) {
+      const [, resultatCompte] = await Promise.all([
+        supabaseAdmin.from('validation').delete().eq('id_utilisateur', idUtilisateur),
+        supabaseAdmin.auth.admin.deleteUser(idUtilisateur),
+      ])
+      const { error } = resultatCompte
       compteSupprime = !error || /not found|introuvable/i.test(error.message)
       if (error && !compteSupprime) {
         console.warn(
-          `[api-clients] client ${id} supprimé, compte ${existant.id_utilisateur} non supprimé : ${error.message}`
+          `[api-clients] client ${id} supprimé, compte ${idUtilisateur} non supprimé : ${error.message}`
         )
       }
     }

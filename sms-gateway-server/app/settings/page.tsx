@@ -175,6 +175,11 @@ export default function PageParametres() {
     ) {
       return
     }
+    // Retrait immédiat : la ligne quitte la liste au clic, l'API nettoie
+    // ensuite en arrière-plan. En cas d'échec on la remet à sa place.
+    const position = clients.findIndex((c) => c.id === id)
+    const retire = clients[position]
+    setClients((prev) => prev.filter((c) => c.id !== id))
     try {
       const res = await fetch(`/api/api-clients/${id}`, { method: 'DELETE' })
       const data = await res.json().catch(() => ({}))
@@ -185,13 +190,24 @@ export default function PageParametres() {
             ? 'Client supprimé, mais son compte de connexion n’a pas pu l’être.'
             : 'Client supprimé définitivement'
         )
-        await charger()
       } else {
+        restaurerLigne(retire, position)
         afficherNotification('erreur', data.error ?? 'Suppression impossible')
       }
     } catch {
-      afficherNotification('erreur', 'Erreur réseau')
+      restaurerLigne(retire, position)
+      afficherNotification('erreur', 'Erreur réseau — client restauré')
     }
+  }
+
+  function restaurerLigne(client: ClientApi | undefined, position: number) {
+    if (!client) return
+    setClients((prev) => {
+      if (prev.some((c) => c.id === client.id)) return prev
+      const copie = [...prev]
+      copie.splice(Math.max(0, Math.min(position, copie.length)), 0, client)
+      return copie
+    })
   }
 
   async function testerEmail() {

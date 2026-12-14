@@ -133,6 +133,12 @@ export default function PageClientsAdmin() {
     ) {
       return
     }
+    // Retrait immédiat : la ligne quitte la liste au clic, l'API nettoie
+    // ensuite en arrière-plan. En cas d'échec on la remet à sa place.
+    const position = clients.findIndex((c) => c.id === id)
+    const retire = clients[position]
+    setClients((prev) => prev.filter((c) => c.id !== id))
+    setErreur(null)
     try {
       const res = await fetch(`/api/api-clients/${id}`, { method: 'DELETE' })
       const data = await res.json().catch(() => ({}))
@@ -140,11 +146,24 @@ export default function PageClientsAdmin() {
         if (data.compte_supprime === false) {
           setErreur('Client supprimé, mais son compte de connexion n’a pas pu l’être.')
         }
-        await charger()
-      } else setErreur(data.error ?? 'Suppression impossible')
+      } else {
+        restaurerLigne(retire, position)
+        setErreur(data.error ?? 'Suppression impossible')
+      }
     } catch {
-      setErreur('Erreur réseau')
+      restaurerLigne(retire, position)
+      setErreur('Erreur réseau — client restauré')
     }
+  }
+
+  function restaurerLigne(client: ClientB2B | undefined, position: number) {
+    if (!client) return
+    setClients((prev) => {
+      if (prev.some((c) => c.id === client.id)) return prev
+      const copie = [...prev]
+      copie.splice(Math.max(0, Math.min(position, copie.length)), 0, client)
+      return copie
+    })
   }
 
   async function basculerSuspension(c: ClientB2B) {
