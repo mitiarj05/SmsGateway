@@ -19,7 +19,10 @@ export async function POST(
       return NextResponse.json({ error: 'Appareil introuvable' }, { status: 404 })
     }
     if (!appareil.jeton_fcm) {
-      return NextResponse.json({ error: 'Aucun token FCM pour cet appareil' }, { status: 400 })
+      return NextResponse.json(
+        { error: 'Cet appareil n’a pas encore de jeton Firebase — ouvrez l’application sur le téléphone' },
+        { status: 400 }
+      )
     }
 
     const reussi = await envoyerPushNouvelleTache(appareil.jeton_fcm, 'ping-test')

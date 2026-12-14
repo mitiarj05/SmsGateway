@@ -92,9 +92,14 @@ export default function AppareilsPage() {
       const reponse = await fetch(`/api/devices/${a.id}/ping`, { method: 'POST' })
       const donnees = await reponse.json().catch(() => ({}))
       if (reponse.ok && donnees.ping_sent) {
-        afficherNotification('succes', `Push de réveil envoyé à « ${a.nom} »`)
+        afficherNotification('succes', `Réveil demandé pour « ${a.nom} »`)
+      } else if (reponse.ok) {
+        afficherNotification(
+          'erreur',
+          'Réveil refusé par Firebase (jeton expiré ou invalide) — rouvrez l’application sur le téléphone'
+        )
       } else {
-        afficherNotification('erreur', donnees?.error ?? 'Réveil impossible (pas de jeton FCM ?)')
+        afficherNotification('erreur', donnees?.error ?? 'Réveil impossible')
       }
     } catch {
       afficherNotification('erreur', 'Erreur réseau')

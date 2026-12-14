@@ -1,15 +1,20 @@
 package com.mitia.smsgateway.service
 
+import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.IBinder
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import com.mitia.smsgateway.AppPasserelleSms
+import com.mitia.smsgateway.MainActivity
 import com.mitia.smsgateway.data.local.PreferencesAppareil
 import com.mitia.smsgateway.di.ConteneurApp
 import com.mitia.smsgateway.domain.model.ResultatTaches
@@ -55,8 +60,13 @@ class ServicePasserelleSms : Service() {
         startForeground(Constantes.ID_NOTIFICATION_PREMIER_PLAN, notification)
 
         // Push FCM "nouvelle tâche" : réveille la boucle immédiatement
-        // au lieu d'attendre la fin des 30 s.
-        if (intent?.action == "ACTION_POLL_NOW") {
+        // au lieu d'attendre la fin des 30 s. Un réveil manuel affiche en
+        // plus une alerte qui ouvre l'application d'un appui (Android
+        // interdit d'ouvrir une activité depuis l'arrière-plan).
+        if (intent?.action == Constantes.ACTION_PING_REVEIL) {
+            afficherAlerteReveil()
+            reveil.trySend(Unit)
+        } else if (intent?.action == "ACTION_POLL_NOW") {
             reveil.trySend(Unit)
         }
 
@@ -223,14 +233,53 @@ class ServicePasserelleSms : Service() {
 
     private fun creerCanalNotification() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val gestionnaire = getSystemService(NotificationManager::class.java)
             val canal = NotificationChannel(
                 Constantes.CANAL_PREMIER_PLAN_ID,
                 "SMSTSIKA",
                 NotificationManager.IMPORTANCE_LOW
             )
-            val gestionnaire = getSystemService(NotificationManager::class.java)
             gestionnaire.createNotificationChannel(canal)
+            val canalReveil = NotificationChannel(
+                Constantes.CANAL_REVEIL_ID,
+                "Réveil de la passerelle",
+                NotificationManager.IMPORTANCE_HIGH
+            )
+            gestionnaire.createNotificationChannel(canalReveil)
         }
+    }
+
+    /** Ouvre l'application (écran principal) quand on touche une alerte. */
+    private fun intentionOuvrirApplication(): PendingIntent {
+        val intention = Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        return PendingIntent.getActivity(
+            this,
+            0,
+            intention,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
+    /** Alerte affichée au réveil à distance : un appui ouvre l'application. */
+    private fun afficherAlerteReveil() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+        val alerte = NotificationCompat.Builder(this, Constantes.CANAL_REVEIL_ID)
+            .setContentTitle("Passerelle réveillée")
+            .setContentText("Touchez pour ouvrir l'application")
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setContentIntent(intentionOuvrirApplication())
+            .setAutoCancel(true)
+            .build()
+        val gestionnaire = getSystemService(NotificationManager::class.java)
+        gestionnaire.notify(Constantes.ID_ALERTE_REVEIL, alerte)
     }
 
     private fun construireNotification(): Notification {
@@ -239,6 +288,7 @@ class ServicePasserelleSms : Service() {
             .setContentText("En attente de tâches...")
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setOngoing(true)
+            .setContentIntent(intentionOuvrirApplication())
             .build()
     }
 
@@ -248,6 +298,7 @@ class ServicePasserelleSms : Service() {
             .setContentText(texte)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setOngoing(true)
+            .setContentIntent(intentionOuvrirApplication())
             .build()
         val gestionnaire = getSystemService(NotificationManager::class.java)
         gestionnaire.notify(Constantes.ID_NOTIFICATION_PREMIER_PLAN, notification)

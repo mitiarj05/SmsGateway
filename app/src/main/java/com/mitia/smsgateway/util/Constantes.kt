@@ -5,9 +5,16 @@ object Constantes {
     /** Intervalle de scrutation des tâches. */
     const val INTERVALLE_SCRUTATION_MS = 30_000L
 
-    /** Notification permanente du foreground service. */
+    /** Canal du service de premier plan. */
     const val CANAL_PREMIER_PLAN_ID = "sms_gateway_channel"
     const val ID_NOTIFICATION_PREMIER_PLAN = 1
+
+    /** Alerte « Passerelle réveillée » : un appui ouvre l'application. */
+    const val CANAL_REVEIL_ID = "sms_gateway_reveil_channel"
+    const val ID_ALERTE_REVEIL = 2
+
+    /** Action reçue d'un réveil manuel depuis la console (test de liaison). */
+    const val ACTION_PING_REVEIL = "com.mitia.smsgateway.ACTION_PING_REVEIL"
 
     // --- Accusés de réception réseau (DLR) ---
     /**
