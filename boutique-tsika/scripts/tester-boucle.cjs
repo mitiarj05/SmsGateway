@@ -81,11 +81,12 @@ const examen = async () => {
 
   let creation
   await test('création de commande (SMS honnêtement non parti : clé absente en test)',
-    appel('POST', '/api/boutique', { nom: 'Rakoto Jean', numero: '034 12 345 67', article: 'raphia' }),
+    appel('POST', '/api/boutique', { nom: 'Rakoto Jean', numero: '034 12 345 67', article: 'chemise-lin' }),
     (r) => {
       assert.equal(r.statut, 201)
       assert.equal(r.corps.commande.numero, '+261341234567')
       assert.equal(r.corps.commande.statut, 'ATTENTE_PAIEMENT')
+      assert.equal(r.corps.commande.article, 'Chemise en lin lavé')
       assert.equal(r.corps.sms.ok, false)
       assert.match(r.corps.sms.erreur, /clé API/)
       creation = r.corps.commande
@@ -153,21 +154,21 @@ const examen = async () => {
     })
 
   await test('numéro invalide refusé à la création (chiffres insuffisants)',
-    appel('POST', '/api/boutique', { nom: 'X', numero: '06123456', article: 'vanille' }),
+    appel('POST', '/api/boutique', { nom: 'X', numero: '06123456', article: 'lamba-coton' }),
     (r) => {
       assert.equal(r.statut, 400)
       assert.match(r.corps.erreur, /exactement 10 chiffres/)
     })
 
   await test('préfixe inconnu refusé explicitement (061…)',
-    appel('POST', '/api/boutique', { nom: 'X', numero: '0612345678', article: 'vanille' }),
+    appel('POST', '/api/boutique', { nom: 'X', numero: '0612345678', article: 'lamba-coton' }),
     (r) => {
       assert.equal(r.statut, 400)
       assert.match(r.corps.erreur, /032, 033, 034 ou 038/)
     })
 
   await test('préfixe mobile valide accepté (032…)',
-    appel('POST', '/api/boutique', { nom: 'Rasoa', numero: '0321234567', article: 'soie' }),
+    appel('POST', '/api/boutique', { nom: 'Rasoa', numero: '0321234567', article: 'veste-lin' }),
     (r) => {
       assert.equal(r.statut, 201)
       assert.equal(r.corps.commande.numero, '+261321234567')

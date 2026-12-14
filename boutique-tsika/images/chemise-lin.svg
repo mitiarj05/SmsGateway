@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-labelledby="titre description">
+  <title id="titre">Chemise en lin lavé</title>
+  <desc id="description">Chemise en lin écru à manches longues, col boutonné et poche poitrine, sur fond papier.</desc>
+  <defs>
+    <linearGradient id="fond" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#faf4e8"/>
+      <stop offset="1" stop-color="#ede1cb"/>
+    </linearGradient>
+    <radialGradient id="lumiere" cx="0.5" cy="0.3" r="0.7">
+      <stop offset="0" stop-color="#fffdf8" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#fffdf8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tissu" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#fffaf0"/>
+      <stop offset="0.55" stop-color="#f1e8d6"/>
+      <stop offset="1" stop-color="#e2d4bb"/>
+    </linearGradient>
+    <linearGradient id="mancheG" x1="0" y1="0" x2="1" y2="0.3">
+      <stop offset="0" stop-color="#e7dac2"/>
+      <stop offset="0.5" stop-color="#f7f0e1"/>
+      <stop offset="1" stop-color="#e9dcc5"/>
+    </linearGradient>
+    <linearGradient id="mancheD" x1="1" y1="0" x2="0" y2="0.3">
+      <stop offset="0" stop-color="#e7dac2"/>
+      <stop offset="0.5" stop-color="#f7f0e1"/>
+      <stop offset="1" stop-color="#e9dcc5"/>
+    </linearGradient>
+    <linearGradient id="col" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffdf7"/>
+      <stop offset="1" stop-color="#efe5d1"/>
+    </linearGradient>
+    <filter id="flou" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="bruit"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.55"/>
+      </feComponentTransfer>
+    </filter>
+    <path id="bouton" d="M0 -9 A9 9 0 1 1 0 9 A9 9 0 1 1 0 -9 Z"/>
+    <g id="point">
+      <circle cx="0" cy="0" r="8" fill="#f6edda" stroke="#b7a586" stroke-width="2"/>
+      <circle cx="-2.5" cy="-2.5" r="1.5" fill="#b7a586"/>
+      <circle cx="2.5" cy="-2.5" r="1.5" fill="#b7a586"/>
+      <circle cx="-2.5" cy="2.5" r="1.5" fill="#b7a586"/>
+      <circle cx="2.5" cy="2.5" r="1.5" fill="#b7a586"/>
+    </g>
+  </defs>
+
+  <rect width="800" height="1000" fill="url(#fond)"/>
+  <rect width="800" height="1000" fill="url(#lumiere)"/>
+
+  <!-- ombre portée -->
+  <ellipse cx="402" cy="806" rx="210" ry="27" fill="#b9a684" opacity=".42" filter="url(#flou)"/>
+
+  <!-- cintre en bois -->
+  <g stroke="#a98455" fill="none" stroke-linecap="round">
+    <path d="M400 214 L400 196 C400 176 424 168 430 186 C434 199 424 208 414 204" stroke-width="7"/>
+    <path d="M400 216 L302 240" stroke-width="9"/>
+    <path d="M400 216 L498 240" stroke-width="9"/>
+    <path d="M302 240 C306 254 316 262 330 266" stroke-width="9"/>
+    <path d="M498 240 C494 254 484 262 470 266" stroke-width="9"/>
+    <path d="M400 214 L400 196 C400 176 424 168 430 186 C434 199 424 208 414 204" stroke="#d3b183" stroke-width="2.5"/>
+  </g>
+
+  <!-- manches -->
+  <path d="M300 258 C268 264 238 278 220 298 C203 318 194 350 190 392 L178 590 C176 610 186 622 203 625 L238 630 C252 632 261 623 262 607 L270 424 L288 366 Z"
+        fill="url(#mancheG)" stroke="#b7a586" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M500 258 C532 264 562 278 580 298 C597 318 606 350 610 392 L622 590 C624 610 614 622 597 625 L562 630 C548 632 539 623 538 607 L530 424 L512 366 Z"
+        fill="url(#mancheD)" stroke="#b7a586" stroke-width="2.5" stroke-linejoin="round"/>
+
+  <!-- plis des manches -->
+  <path d="M226 316 C214 380 208 470 202 556" fill="none" stroke="#cfbfa2" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+  <path d="M250 336 C246 402 240 480 236 548" fill="none" stroke="#fffdf7" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+  <path d="M574 316 C586 380 592 470 598 556" fill="none" stroke="#cfbfa2" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+  <path d="M550 336 C554 402 560 480 564 548" fill="none" stroke="#fffdf7" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+
+  <!-- poignets -->
+  <path d="M180 578 C196 586 238 590 264 584 L266 622 C240 632 200 630 177 618 Z"
+        fill="#f8f1e3" stroke="#b7a586" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M620 578 C604 586 562 590 536 584 L534 622 C560 632 600 630 623 618 Z"
+        fill="#f8f1e3" stroke="#b7a586" stroke-width="2.5" stroke-linejoin="round"/>
+  <line x1="190" y1="590" x2="256" y2="600" stroke="#d6c7ab" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <line x1="610" y1="590" x2="544" y2="600" stroke="#d6c7ab" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <circle cx="224" cy="607" r="5" fill="#efe4cf" stroke="#b7a586" stroke-width="1.5"/>
+  <circle cx="576" cy="607" r="5" fill="#efe4cf" stroke="#b7a586" stroke-width="1.5"/>
+
+  <!-- corps -->
+  <path d="M298 252 C344 238 456 238 502 252 C520 300 524 424 522 560 L520 742 C520 762 509 773 492 776 C440 784 360 784 308 776 C291 773 280 762 280 742 L278 560 C276 424 280 300 298 252 Z"
+        fill="url(#tissu)" stroke="#b7a586" stroke-width="2.5" stroke-linejoin="round"/>
+
+  <!-- empiècement d'épaule -->
+  <path d="M304 254 C350 284 450 284 496 254 L506 302 C456 328 344 328 294 302 Z"
+        fill="#fcf7ec" opacity=".85"/>
+  <path d="M300 274 C350 302 450 302 500 274" fill="none" stroke="#d6c7ab" stroke-width="1.6" stroke-dasharray="4 5"/>
+  <path d="M296 302 C346 330 454 330 504 302" fill="none" stroke="#cdbc9d" stroke-width="2" opacity=".8"/>
+
+  <!-- plis du corps -->
+  <path d="M328 330 C318 470 314 620 318 756" fill="none" stroke="#d9cab0" stroke-width="2.4" stroke-linecap="round" opacity=".85"/>
+  <path d="M352 342 C346 480 344 610 348 748" fill="none" stroke="#fffdf8" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+  <path d="M476 330 C486 470 490 620 486 756" fill="none" stroke="#d9cab0" stroke-width="2.4" stroke-linecap="round" opacity=".85"/>
+  <path d="M452 344 C458 480 460 610 456 744" fill="none" stroke="#fffdf8" stroke-width="3" stroke-linecap="round" opacity=".65"/>
+  <path d="M300 700 C330 716 352 714 376 708" fill="none" stroke="#d9cab0" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+  <path d="M424 714 C452 718 480 716 504 700" fill="none" stroke="#d9cab0" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+
+  <!-- patte de boutonnage -->
+  <path d="M389 264 L411 264 L412 776 C404 779 396 779 388 776 Z" fill="#fdf8ee" opacity=".92"/>
+  <line x1="394" y1="268" x2="394" y2="774" stroke="#cdbc9d" stroke-width="1.4" stroke-dasharray="4 4"/>
+  <line x1="406" y1="268" x2="406" y2="774" stroke="#cdbc9d" stroke-width="1.4" stroke-dasharray="4 4"/>
+
+  <!-- poche poitrine -->
+  <path d="M442 356 L508 356 L506 426 C484 438 464 438 444 426 Z"
+        fill="#fbf5e9" stroke="#c4b293" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M447 362 L503 362 L501 422 C481 432 466 432 449 422 Z"
+        fill="none" stroke="#d6c7ab" stroke-width="1.3" stroke-dasharray="3 4"/>
+  <path d="M442 364 L508 364" stroke="#c4b293" stroke-width="2.4"/>
+
+  <!-- col -->
+  <path d="M400 262 L336 296 C332 280 336 256 346 248 C364 248 384 254 400 262 Z"
+        fill="url(#col)" stroke="#b7a586" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M400 262 L464 296 C468 280 464 256 454 248 C436 248 416 254 400 262 Z"
+        fill="url(#col)" stroke="#b7a586" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M348 242 C368 260 432 260 452 242 L458 266 C432 286 368 286 342 266 Z"
+        fill="#f8f1e3" stroke="#b7a586" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M358 262 C376 278 424 278 442 262" fill="none" stroke="#cdbc9d" stroke-width="2" opacity=".9"/>
+  <path d="M356 252 C376 266 424 266 444 252" fill="none" stroke="#fffdf8" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+  <path d="M400 268 L400 292" stroke="#b7a586" stroke-width="1.6" opacity=".6"/>
+
+  <!-- boutons -->
+  <use href="#point" x="400" y="316"/>
+  <use href="#point" x="400" y="392"/>
+  <use href="#point" x="400" y="468"/>
+  <use href="#point" x="400" y="544"/>
+  <use href="#point" x="400" y="620"/>
+  <use href="#point" x="400" y="696"/>
+  <use href="#point" x="400" y="762"/>
+
+  <!-- étiquette -->
+  <g transform="rotate(-8 610 668)">
+    <path d="M596 626 C598 640 600 650 604 656" fill="none" stroke="#b7a586" stroke-width="2"/>
+    <rect x="582" y="652" width="56" height="40" rx="4" fill="#fbf5e8" stroke="#c4b293" stroke-width="2"/>
+    <circle cx="610" cy="660" r="2.6" fill="none" stroke="#b7a586" stroke-width="1.4"/>
+    <line x1="592" y1="672" x2="628" y2="672" stroke="#cdbc9d" stroke-width="1.6"/>
+    <line x1="592" y1="680" x2="620" y2="680" stroke="#cdbc9d" stroke-width="1.6"/>
+  </g>
+
+  <!-- grain papier -->
+  <rect width="800" height="1000" filter="url(#grain)" opacity=".045"/>
+  <rect x="0" y="0" width="800" height="1000" fill="none"/>
+</svg>

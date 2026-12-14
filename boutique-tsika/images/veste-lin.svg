@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-labelledby="titre description">
+  <title id="titre">Veste courte en lin</title>
+  <desc id="description">Veste courte en lin sable, col cranté, deux boutons et poches plaquées, sur fond papier.</desc>
+  <defs>
+    <linearGradient id="fond" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#faf4e8"/>
+      <stop offset="1" stop-color="#ede1cb"/>
+    </linearGradient>
+    <radialGradient id="lumiere" cx="0.5" cy="0.3" r="0.7">
+      <stop offset="0" stop-color="#fffdf8" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#fffdf8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lin" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#e3cfa9"/>
+      <stop offset="0.55" stop-color="#d3bc92"/>
+      <stop offset="1" stop-color="#bfa678"/>
+    </linearGradient>
+    <linearGradient id="mancheG" x1="0" y1="0" x2="1" y2="0.2">
+      <stop offset="0" stop-color="#c8b085"/>
+      <stop offset="0.5" stop-color="#dcc8a2"/>
+      <stop offset="1" stop-color="#cbb389"/>
+    </linearGradient>
+    <linearGradient id="mancheD" x1="1" y1="0" x2="0" y2="0.2">
+      <stop offset="0" stop-color="#c8b085"/>
+      <stop offset="0.5" stop-color="#dcc8a2"/>
+      <stop offset="1" stop-color="#cbb389"/>
+    </linearGradient>
+    <linearGradient id="revers" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ead9b8"/>
+      <stop offset="1" stop-color="#d6c097"/>
+    </linearGradient>
+    <filter id="flou" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="bruit"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.55"/>
+      </feComponentTransfer>
+    </filter>
+    <g id="boutonCorne">
+      <circle cx="0" cy="0" r="11" fill="#5c4733" stroke="#3f3022" stroke-width="2"/>
+      <circle cx="-3.5" cy="-3.5" r="2" fill="#8b7257"/>
+      <circle cx="3.5" cy="-3.5" r="2" fill="#8b7257"/>
+      <circle cx="-3.5" cy="3.5" r="2" fill="#8b7257"/>
+      <circle cx="3.5" cy="3.5" r="2" fill="#8b7257"/>
+    </g>
+  </defs>
+
+  <rect width="800" height="1000" fill="url(#fond)"/>
+  <rect width="800" height="1000" fill="url(#lumiere)"/>
+
+  <!-- ombre portée -->
+  <ellipse cx="402" cy="676" rx="200" ry="26" fill="#b9a684" opacity=".42" filter="url(#flou)"/>
+
+  <!-- cintre en bois -->
+  <g stroke="#a98455" fill="none" stroke-linecap="round">
+    <path d="M400 214 L400 196 C400 176 424 168 430 186 C434 199 424 208 414 204" stroke-width="7"/>
+    <path d="M400 216 L302 246" stroke-width="9"/>
+    <path d="M400 216 L498 246" stroke-width="9"/>
+    <path d="M302 246 C306 262 316 272 330 278" stroke-width="9"/>
+    <path d="M498 246 C494 262 484 272 470 278" stroke-width="9"/>
+    <path d="M400 214 L400 196 C400 176 424 168 430 186 C434 199 424 208 414 204" stroke="#d3b183" stroke-width="2.5"/>
+  </g>
+
+  <!-- manches -->
+  <path d="M304 296 C266 306 234 324 218 352 L188 574 C185 592 195 606 213 609 L248 613 C262 614 271 605 273 589 L286 424 L300 372 Z"
+        fill="url(#mancheG)" stroke="#9c8459" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M496 296 C534 306 566 324 582 352 L612 574 C615 592 605 606 587 609 L552 613 C538 614 529 605 527 589 L514 424 L500 372 Z"
+        fill="url(#mancheD)" stroke="#9c8459" stroke-width="2.5" stroke-linejoin="round"/>
+
+  <!-- plis des manches -->
+  <path d="M228 356 C216 412 208 492 202 562" fill="none" stroke="#b39a6c" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>
+  <path d="M252 366 C246 426 240 502 236 568" fill="none" stroke="#f0e0bf" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+  <path d="M572 356 C584 412 592 492 598 562" fill="none" stroke="#b39a6c" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>
+  <path d="M548 366 C554 426 560 502 564 568" fill="none" stroke="#f0e0bf" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+
+  <!-- bas des manches -->
+  <path d="M190 562 C210 572 250 576 276 570 L278 604 C252 614 212 612 187 600 Z"
+        fill="#dcc8a2" stroke="#9c8459" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M610 562 C590 572 550 576 524 570 L522 604 C548 614 588 612 613 600 Z"
+        fill="#dcc8a2" stroke="#9c8459" stroke-width="2.5" stroke-linejoin="round"/>
+  <line x1="198" y1="578" x2="270" y2="588" stroke="#b39a6c" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <line x1="602" y1="578" x2="530" y2="588" stroke="#b39a6c" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+  <!-- corps -->
+  <path d="M300 288 C342 274 458 274 500 288 C514 352 516 462 514 596 C514 620 502 633 482 636 C432 644 368 644 318 636 C298 633 286 620 286 596 C284 462 286 352 300 288 Z"
+        fill="url(#lin)" stroke="#9c8459" stroke-width="2.5" stroke-linejoin="round"/>
+
+  <!-- ourlet du bas -->
+  <path d="M286 596 C290 610 300 616 318 618 C368 626 432 626 482 618 C500 616 510 610 514 596 L514 616 C512 630 500 636 482 638 C432 646 368 646 318 638 C300 636 288 630 286 616 Z"
+        fill="#c5ac7f" opacity=".7"/>
+
+  <!-- plis du corps -->
+  <path d="M318 360 C312 452 310 540 314 612" fill="none" stroke="#b39a6c" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
+  <path d="M482 360 C488 452 490 540 486 612" fill="none" stroke="#b39a6c" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
+  <path d="M344 470 C340 520 338 560 340 598" fill="none" stroke="#eeddba" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+  <path d="M456 470 C460 520 462 560 460 598" fill="none" stroke="#eeddba" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+
+  <!-- poches plaquées -->
+  <path d="M322 516 L376 516 L374 590 C358 600 340 600 324 590 Z"
+        fill="#d9c49b" stroke="#9c8459" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M327 522 L371 522 L369 586 C356 594 342 594 329 586 Z"
+        fill="none" stroke="#b39a6c" stroke-width="1.3" stroke-dasharray="3 4"/>
+  <path d="M321 528 L377 528" stroke="#9c8459" stroke-width="2.4"/>
+  <path d="M478 516 L424 516 L426 590 C442 600 460 600 476 590 Z"
+        fill="#d9c49b" stroke="#9c8459" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M473 522 L429 522 L431 586 C444 594 458 594 471 586 Z"
+        fill="none" stroke="#b39a6c" stroke-width="1.3" stroke-dasharray="3 4"/>
+  <path d="M479 528 L423 528" stroke="#9c8459" stroke-width="2.4"/>
+
+  <!-- rabat central -->
+  <path d="M388 420 L412 420 L413 634 C404 638 396 638 387 634 Z" fill="#d6c097" opacity=".85"/>
+  <line x1="392" y1="424" x2="392" y2="632" stroke="#b39a6c" stroke-width="1.4" stroke-dasharray="4 4"/>
+  <line x1="408" y1="424" x2="408" y2="632" stroke="#b39a6c" stroke-width="1.4" stroke-dasharray="4 4"/>
+
+  <!-- col et revers -->
+  <path d="M400 420 L334 300 C330 288 334 274 342 266 C362 288 380 340 396 396 Z"
+        fill="url(#revers)" stroke="#9c8459" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M400 420 L466 300 C470 288 466 274 458 266 C438 288 420 340 404 396 Z"
+        fill="url(#revers)" stroke="#9c8459" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M346 256 C368 278 432 278 454 256 L464 284 C434 306 366 306 336 284 Z"
+        fill="#e3cfa9" stroke="#9c8459" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M358 276 C374 292 426 292 442 276" fill="none" stroke="#b39a6c" stroke-width="2" opacity=".9"/>
+  <path d="M356 266 C376 282 424 282 444 266" fill="none" stroke="#f2e3c4" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+  <path d="M400 288 L400 320" stroke="#9c8459" stroke-width="1.6" opacity=".55"/>
+
+  <!-- boutons -->
+  <use href="#boutonCorne" x="400" y="452"/>
+  <use href="#boutonCorne" x="400" y="524"/>
+
+  <!-- coutures d'épaules -->
+  <path d="M300 292 C320 284 336 280 352 278" fill="none" stroke="#9c8459" stroke-width="1.8" stroke-dasharray="4 4" opacity=".7"/>
+  <path d="M500 292 C480 284 464 280 448 278" fill="none" stroke="#9c8459" stroke-width="1.8" stroke-dasharray="4 4" opacity=".7"/>
+
+  <!-- grain papier -->
+  <rect width="800" height="1000" filter="url(#grain)" opacity=".045"/>
+</svg>

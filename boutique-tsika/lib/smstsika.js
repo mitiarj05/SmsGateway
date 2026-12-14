@@ -18,7 +18,7 @@ async function envoyerConfirmation(commande, article) {
   }
   const numeroPaiement = (process.env.SMSTSIKA_NUMERO_PAIEMENT || '').trim()
   const morceaux = [
-    'Boutique Tsika - commande ' + commande.code + ' reçue (' + article.prix + ' Ar).',
+    'Maison Tsika - commande ' + commande.code + ' reçue (' + article.prix + ' Ar).',
     numeroPaiement
       ? ' Payez par mobile money au ' + numeroPaiement + ', puis répondez : PAYE ' + commande.code + '.'
       : ' Payez, puis répondez : PAYE ' + commande.code + '.',

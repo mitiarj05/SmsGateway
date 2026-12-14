@@ -10,9 +10,10 @@
  */
 
 const CATALOGUE = [
-  { id: 'raphia', nom: 'Sac raphia tissé main', prix: 35000 },
-  { id: 'vanille', nom: 'Panier de vanille (3 gousses)', prix: 28000 },
-  { id: 'soie', nom: 'Tapis de soie sauvage — Ambositra', prix: 52000 },
+  { id: 'chemise-lin', nom: 'Chemise en lin lavé', prix: 85000 },
+  { id: 'robe-soie', nom: 'Robe longue en soie sauvage', prix: 165000 },
+  { id: 'lamba-coton', nom: 'Lamba en coton tissé main', prix: 120000 },
+  { id: 'veste-lin', nom: 'Veste courte en lin', prix: 145000 },
 ]
 
 const modeDurable = Boolean(process.env.BOUTIQUE_DB_URL && process.env.BOUTIQUE_DB_KEY)

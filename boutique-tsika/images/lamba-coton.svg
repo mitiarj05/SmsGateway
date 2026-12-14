@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-labelledby="titre description">
+  <title id="titre">Lamba en coton tissé main</title>
+  <desc id="description">Lamba en coton tissé main, pliée, avec rayures terracotta et franges, sur fond papier.</desc>
+  <defs>
+    <linearGradient id="fond" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#faf4e8"/>
+      <stop offset="1" stop-color="#ede1cb"/>
+    </linearGradient>
+    <radialGradient id="lumiere" cx="0.5" cy="0.3" r="0.7">
+      <stop offset="0" stop-color="#fffdf8" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#fffdf8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="coton" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#f2e8d5"/>
+      <stop offset="0.55" stop-color="#e5d7bd"/>
+      <stop offset="1" stop-color="#d5c4a4"/>
+    </linearGradient>
+    <linearGradient id="cotonDessous" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d3c1a0"/>
+      <stop offset="1" stop-color="#bfab87"/>
+    </linearGradient>
+    <linearGradient id="cotonPli" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7efe0"/>
+      <stop offset="1" stop-color="#e9dcc5"/>
+    </linearGradient>
+    <pattern id="tissage" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M0 5 H10 M5 0 V10" stroke="#b8a584" stroke-width="0.8" opacity=".35"/>
+    </pattern>
+    <filter id="flou" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="bruit"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.55"/>
+      </feComponentTransfer>
+    </filter>
+  </defs>
+
+  <rect width="800" height="1000" fill="url(#fond)"/>
+  <rect width="800" height="1000" fill="url(#lumiere)"/>
+
+  <!-- ombre portée -->
+  <ellipse cx="400" cy="752" rx="250" ry="24" fill="#b9a684" opacity=".42" filter="url(#flou)"/>
+
+  <!-- franges du dessous -->
+  <g stroke="#c8b592" stroke-width="3" stroke-linecap="round">
+    <line x1="176" y1="694" x2="170" y2="726"/>
+    <line x1="190" y1="696" x2="185" y2="728"/>
+    <line x1="204" y1="698" x2="200" y2="730"/>
+    <line x1="218" y1="699" x2="215" y2="731"/>
+    <line x1="232" y1="701" x2="230" y2="733"/>
+    <line x1="246" y1="702" x2="245" y2="734"/>
+    <line x1="260" y1="703" x2="259" y2="735"/>
+    <line x1="274" y1="704" x2="274" y2="736"/>
+    <line x1="288" y1="705" x2="288" y2="737"/>
+    <line x1="302" y1="706" x2="303" y2="738"/>
+    <line x1="316" y1="706" x2="317" y2="738"/>
+    <line x1="330" y1="707" x2="332" y2="739"/>
+    <line x1="344" y1="707" x2="346" y2="739"/>
+    <line x1="358" y1="708" x2="360" y2="740"/>
+    <line x1="372" y1="708" x2="375" y2="740"/>
+    <line x1="386" y1="708" x2="389" y2="740"/>
+    <line x1="414" y1="708" x2="411" y2="740"/>
+    <line x1="428" y1="708" x2="425" y2="740"/>
+    <line x1="442" y1="708" x2="440" y2="740"/>
+    <line x1="456" y1="707" x2="454" y2="739"/>
+    <line x1="470" y1="707" x2="468" y2="739"/>
+    <line x1="484" y1="706" x2="483" y2="738"/>
+    <line x1="498" y1="706" x2="497" y2="738"/>
+    <line x1="512" y1="705" x2="512" y2="737"/>
+    <line x1="526" y1="704" x2="526" y2="736"/>
+    <line x1="540" y1="703" x2="541" y2="735"/>
+    <line x1="554" y1="702" x2="555" y2="734"/>
+    <line x1="568" y1="701" x2="570" y2="733"/>
+    <line x1="582" y1="699" x2="585" y2="731"/>
+    <line x1="596" y1="698" x2="600" y2="730"/>
+    <line x1="610" y1="696" x2="615" y2="728"/>
+    <line x1="624" y1="694" x2="630" y2="726"/>
+  </g>
+
+  <!-- pan dessous -->
+  <path d="M162 492 C292 478 512 478 642 492 L630 702 C506 722 298 722 172 702 Z"
+        fill="url(#cotonDessous)" stroke="#a8946f" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M162 492 C292 478 512 478 642 492 L630 702 C506 722 298 722 172 702 Z" fill="url(#tissage)" opacity=".5"/>
+
+  <!-- rayures du pan dessous -->
+  <path d="M174 684 C300 702 504 702 630 684" fill="none" stroke="#9a4a32" stroke-width="6" opacity=".85"/>
+  <path d="M175 671 C300 689 504 689 629 671" fill="none" stroke="#43372c" stroke-width="2.5" opacity=".7"/>
+  <path d="M177 658 C300 676 504 676 627 658" fill="none" stroke="#9a4a32" stroke-width="2" opacity=".65"/>
+
+  <!-- pan du dessus, plié -->
+  <path d="M148 336 C286 310 512 310 650 336 L640 512 C512 540 288 540 160 512 Z"
+        fill="url(#coton)" stroke="#a8946f" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M148 336 C286 310 512 310 650 336 L640 512 C512 540 288 540 160 512 Z" fill="url(#tissage)" opacity=".65"/>
+
+  <!-- pli supérieur -->
+  <path d="M148 336 C286 310 512 310 650 336 L648 362 C512 388 288 388 150 362 Z"
+        fill="url(#cotonPli)" stroke="#a8946f" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M158 356 C290 380 508 380 642 356" fill="none" stroke="#cbb999" stroke-width="2" opacity=".8"/>
+  <path d="M164 372 C292 396 508 396 638 372" fill="none" stroke="#dccdb1" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+
+  <!-- plis de drapé -->
+  <path d="M230 376 C220 420 216 460 218 514" fill="none" stroke="#c4ae88" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
+  <path d="M300 388 C294 432 292 472 294 524" fill="none" stroke="#fffaf0" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+  <path d="M368 392 C366 436 366 476 368 528" fill="none" stroke="#c4ae88" stroke-width="2.2" stroke-linecap="round" opacity=".7"/>
+  <path d="M446 392 C448 436 448 476 446 528" fill="none" stroke="#c4ae88" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>
+  <path d="M514 388 C520 432 522 472 520 522" fill="none" stroke="#fffaf0" stroke-width="3" stroke-linecap="round" opacity=".65"/>
+  <path d="M578 378 C586 420 590 460 588 512" fill="none" stroke="#c4ae88" stroke-width="2.2" stroke-linecap="round" opacity=".75"/>
+
+  <!-- rayures tissées du pan du dessus -->
+  <path d="M155 466 C290 492 510 492 645 466" fill="none" stroke="#43372c" stroke-width="2.5" opacity=".75"/>
+  <path d="M157 478 C290 504 510 504 643 478" fill="none" stroke="#9a4a32" stroke-width="7" opacity=".9"/>
+  <path d="M158 494 C290 520 510 520 642 494" fill="none" stroke="#9a4a32" stroke-width="2.4" opacity=".75"/>
+  <path d="M159 504 C290 530 510 530 641 504" fill="none" stroke="#43372c" stroke-width="1.6" opacity=".6"/>
+  <path d="M160 513 C288 540 512 540 640 513" fill="none" stroke="#a8946f" stroke-width="2" opacity=".8"/>
+
+  <!-- revers du tissu à gauche -->
+  <path d="M148 336 C140 384 138 448 154 508 L174 506 C160 450 160 390 168 346 Z"
+        fill="#e0d1b6" stroke="#a8946f" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M150 352 C144 396 144 448 156 496" fill="none" stroke="#c4ae88" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+
+  <!-- grain papier -->
+  <rect width="800" height="1000" filter="url(#grain)" opacity=".045"/>
+</svg>

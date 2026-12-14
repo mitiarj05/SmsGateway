@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="description" content="Boutique Tsika — artisanat malgache, commande par SMS et paiement mobile money. Site client de démonstration branché à SMSTSIKA." />
+<meta name="description" content="Maison Tsika — vêtements et textiles malgaches, commande par SMS et paiement mobile money. Site client de démonstration branché à SMSTSIKA." />
 <meta name="theme-color" content="#f8f3e9" />
-<title>Boutique Tsika — artisanat malgache, commandé par SMS</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%232b241c'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Georgia,serif' font-size='24' fill='%23f8f3e9'%3EBT%3C/text%3E%3C/svg%3E" />
+<title>Maison Tsika — vêtements &amp; textiles, commandés par SMS</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%232b241c'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Georgia,serif' font-size='24' fill='%23f8f3e9'%3EMT%3C/text%3E%3C/svg%3E" />
 <style>
   :root {
     --papier: #f8f3e9;
@@ -379,36 +379,34 @@
     transition: transform .2s ease, box-shadow .2s ease;
   }
   .article:hover { transform: translateY(-3px); box-shadow: 0 20px 42px -30px rgba(43, 36, 28, .45); }
-  .article-visuel {
+  .article-photo {
     position: relative;
-    display: grid;
-    place-items: center;
-    height: 132px;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
     border-bottom: 1px solid var(--bord);
-    background:
-      radial-gradient(circle at 18% 22%, rgba(154, 74, 50, .08), transparent 42%),
-      linear-gradient(145deg, #fbf7ee, #f3ebdc);
+    background: #f4ecdc;
   }
-  .article-visuel::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image: repeating-linear-gradient(45deg, transparent 0 11px, rgba(154, 74, 50, .035) 11px 12px);
-    pointer-events: none;
+  .article-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .5s ease;
   }
-  .article-visuel svg { position: relative; width: 52px; height: 52px; color: var(--accent); opacity: .88; }
+  .article:hover .article-photo img { transform: scale(1.035); }
   .article-tag {
     position: absolute;
-    top: 11px;
-    left: 11px;
-    padding: 3px 9px;
-    border: 1px solid var(--bord);
+    top: 12px;
+    left: 12px;
+    padding: 4px 10px;
+    border: 1px solid rgba(228, 217, 195, .9);
     border-radius: 999px;
-    background: rgba(255, 253, 247, .88);
+    background: rgba(255, 253, 247, .9);
+    backdrop-filter: blur(3px);
     color: var(--encre-douce);
     font-size: 8.5px;
     font-weight: 700;
-    letter-spacing: 1.2px;
+    letter-spacing: 1.4px;
     text-transform: uppercase;
   }
   .article-corps { display: flex; flex: 1; flex-direction: column; padding: 18px 20px 20px; }
@@ -421,15 +419,27 @@
   }
   .article-desc { margin: 0 0 16px; color: var(--encre-douce); font-size: 12.5px; line-height: 1.55; }
   .article-pied {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    display: grid;
     gap: 12px;
     margin-top: auto;
     padding-top: 14px;
     border-top: 1px solid var(--bord);
   }
-  .prix { font-family: var(--serif); font-size: 20px; font-weight: 600; color: var(--encre); white-space: nowrap; }
+  .article-prix-ligne {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .article-prix-ligne small {
+    color: var(--encre-douce);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+  }
+  .article-pied .bouton { width: 100%; height: 40px; }
+  .prix { font-family: var(--serif); font-size: 21px; font-weight: 600; color: var(--encre); white-space: nowrap; }
 
   /* --- Formulaire de commande --- */
   form.commander {
@@ -755,14 +765,14 @@
 <header class="entete">
   <div class="conteneur entete-inner">
     <a class="marque" href="#">
-      <span class="marque-sceau" aria-hidden="true">BT</span>
+      <span class="marque-sceau" aria-hidden="true">MT</span>
       <span class="marque-texte">
-        Boutique Tsika
-        <small>Artisanat malgache</small>
+        Maison Tsika
+        <small>Vêtements &amp; textiles</small>
       </span>
     </a>
     <nav class="nav" aria-label="Navigation principale">
-      <a href="#catalogue">Boutique</a>
+      <a href="#catalogue">Collection</a>
       <a href="#suivi">Suivi</a>
       <a href="https://smstsika.vercel.app" target="_blank" rel="noopener">Passerelle ↗</a>
     </nav>
@@ -773,14 +783,15 @@
 <main class="conteneur">
   <section class="hero">
     <div class="hero-texte">
-      <p class="surtitre">Boutique de démonstration · Madagascar</p>
-      <h1>L'artisanat malgache,<br /><em>commandé par SMS.</em></h1>
+      <p class="surtitre">Maison de vêtements · Madagascar</p>
+      <h1>Le vestiaire malgache,<br /><em>commandé par SMS.</em></h1>
       <p class="hero-intro">
-        Choisissez une pièce, recevez la confirmation sur votre téléphone, payez par mobile money,
-        puis répondez <b>PAYE CMD-XXXX</b>. Le suivi se met à jour tout seul, ici même.
+        Lin lavé, soie sauvage, coton tissé main : choisissez une pièce, recevez la confirmation
+        sur votre téléphone, payez par mobile money, puis répondez <b>PAYE CMD-XXXX</b>.
+        Le suivi se met à jour tout seul, ici même.
       </p>
       <div class="hero-actions">
-        <a class="bouton bouton-principal" href="#catalogue">Découvrir les articles</a>
+        <a class="bouton bouton-principal" href="#catalogue">Voir la collection</a>
         <a class="lien-discret" href="#suivi">Suivre une commande <span>→</span></a>
       </div>
       <ul class="hero-gages">
@@ -793,8 +804,8 @@
           Paiement mobile money
         </li>
         <li>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c4-2.5 7-6 7-10.5C19 6 16 3 12 3S5 6 5 10.5C5 15 8 18.5 12 21Z"/><path d="M12 7v8"/><path d="M9.5 10.5 12 13l2.5-2.5"/></svg>
-          Pièces d'artisanat
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7a2 2 0 1 1 2-2"/><path d="M12 7v3"/><path d="M12 10 3.5 16.5a1.5 1.5 0 0 0 .9 2.7h15.2a1.5 1.5 0 0 0 .9-2.7L12 10Z"/></svg>
+          Vêtements &amp; textiles
         </li>
       </ul>
     </div>
@@ -827,8 +838,8 @@
   <section class="section" id="catalogue">
     <div class="section-entete">
       <div>
-        <p class="surtitre">La sélection</p>
-        <h2>Trois pièces, trois savoir-faire</h2>
+        <p class="surtitre">La collection</p>
+        <h2>Quatre pièces, un même souci du détail</h2>
       </div>
       <p class="section-note">Prix en ariary · paiement à la commande</p>
     </div>
@@ -863,11 +874,11 @@
 <footer class="pied">
   <div class="conteneur pied-inner">
     <div>
-      <div class="marque-pied">Boutique Tsika</div>
-      <p>Démonstration · aucune commande réelle n'est expédiée.</p>
+      <div class="marque-pied">Maison Tsika</div>
+      <p>Vêtements &amp; textiles · démonstration, aucune commande réelle n'est expédiée.</p>
     </div>
     <div class="pied-liens">
-      <a href="#catalogue">Boutique</a>
+      <a href="#catalogue">Collection</a>
       <a href="#suivi">Suivi</a>
       <a href="https://smstsika.vercel.app" target="_blank" rel="noopener">SMSTSIKA ↗</a>
     </div>
@@ -877,32 +888,42 @@
 <script>
 const CATALOGUE = [
   {
-    id: 'raphia',
-    nom: 'Sac raphia tissé main',
-    prix: 35000,
-    categorie: 'Vannerie',
-    description: 'Raphia naturel tressé à la main, doublure en coton et anses renforcées.',
+    id: 'chemise-lin',
+    nom: 'Chemise en lin lavé',
+    prix: 85000,
+    categorie: 'Lin',
+    image: 'images/chemise-lin.svg',
+    alt: 'Chemise en lin lavé écru, manches longues et poche poitrine',
+    description: 'Lin lavé, coupe ample, col boutonné et poche poitrine. Teinte écru.',
   },
   {
-    id: 'vanille',
-    nom: 'Panier de vanille (3 gousses)',
-    prix: 28000,
-    categorie: 'Épicerie fine',
-    description: 'Trois gousses charnues de vanille Bourbon, séchées lentement.',
+    id: 'robe-soie',
+    nom: 'Robe longue en soie sauvage',
+    prix: 165000,
+    categorie: 'Soie',
+    image: 'images/robe-soie.svg',
+    alt: 'Robe longue en soie sauvage terracotta, ceinture nouée à la taille',
+    description: 'Soie sauvage teintée terracotta, buste ajusté et ceinture nouée main.',
   },
   {
-    id: 'soie',
-    nom: 'Tapis de soie sauvage Ambositra',
-    prix: 52000,
-    categorie: 'Textile',
-    description: 'Tissé sur métier traditionnel à Ambositra, teintures naturelles.',
+    id: 'lamba-coton',
+    nom: 'Lamba en coton tissé main',
+    prix: 120000,
+    categorie: 'Coton',
+    image: 'images/lamba-coton.svg',
+    alt: 'Lamba en coton tissé main, rayures terracotta et franges',
+    description: 'Coton tissé sur métier, rayures terracotta et franges nouées à la main.',
+  },
+  {
+    id: 'veste-lin',
+    nom: 'Veste courte en lin',
+    prix: 145000,
+    categorie: 'Lin',
+    image: 'images/veste-lin.svg',
+    alt: 'Veste courte en lin sable, col cranté et deux boutons en corne',
+    description: 'Lin sable, coupe courte, col cranté et deux boutons en corne.',
   },
 ]
-const ICONES = {
-  raphia: '<path d="M13 19h22l3 23H10l3-23Z"/><path d="M18 19c0-5 2.7-9 6-9s6 4 6 9"/><path d="M13 27h22"/>',
-  vanille: '<path d="M24 7c8.5 0 14 7.2 14 17s-5.5 17-14 17S10 33.8 10 24 15.5 7 24 7Z"/><path d="M24 11v26"/><path d="M18 17c3.5 2.3 4.8 5.5 4.8 9.5"/><path d="M30 17c-3.5 2.3-4.8 5.5-4.8 9.5"/>',
-  soie: '<path d="M8 13h32M8 24h32M8 35h32"/><path d="M16 7v34M24 7v34M32 7v34"/>',
-}
 const PREFIXES_MOBILES = ['032', '033', '034', '038']
 const DONNEES = {}
 let monoArticleOuvert = null
@@ -916,11 +937,6 @@ function echapper(texte) {
   return String(texte == null ? '' : texte).replace(/[&<>"']/g, (c) => (
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
   ))
-}
-
-function iconeArticle(id) {
-  const traces = ICONES[id] || ICONES.raphia
-  return `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${traces}</svg>`
 }
 
 function dateCommande(iso) {
@@ -1001,18 +1017,21 @@ function rendreCatalogue() {
   const boite = document.getElementById('catalogue-grille')
   boite.innerHTML = CATALOGUE.map(a => `
     <article class="article">
-      <div class="article-visuel">
+      <div class="article-photo">
+        <img src="${a.image}" alt="${echapper(a.alt || a.nom)}" width="800" height="1000" loading="lazy" decoding="async" />
         <span class="article-tag">${echapper(a.categorie)}</span>
-        ${iconeArticle(a.id)}
       </div>
       <div class="article-corps">
         <h3>${echapper(a.nom)}</h3>
         <p class="article-desc">${echapper(a.description)}</p>
         <div class="article-pied">
-          <div class="prix">${ar(a.prix)}</div>
+          <div class="article-prix-ligne">
+            <div class="prix">${ar(a.prix)}</div>
+            <small>Sur commande</small>
+          </div>
           <button
             type="button"
-            class="bouton bouton-contour bouton-commander"
+            class="bouton bouton-principal bouton-commander"
             data-article="${a.id}"
             aria-expanded="false"
             aria-controls="form-${a.id}"
