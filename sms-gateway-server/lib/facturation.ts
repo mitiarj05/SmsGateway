@@ -47,8 +47,11 @@ export async function lireFacturation(mois: string): Promise<LigneFacturation[]>
     .select('id, nom')
     .order('nom', { ascending: true })
 
-  const lignes: LigneFacturation[] = []
-  for (const app of applications ?? []) {
+  const liste = applications ?? []
+
+  // Un client = 4 comptages indépendants ; on traite les clients par lots
+  // pour éviter un aller-retour Supabase par client.
+  const statsClient = async (app: { id: string; nom: string }): Promise<LigneFacturation> => {
     const [total, envoyes, echecs, recus] = await Promise.all([
       compterEnvoisMois(app.id, mois),
       supabaseAdmin.from('tache').select('id', { count: 'exact', head: true })
@@ -61,18 +64,30 @@ export async function lireFacturation(mois: string): Promise<LigneFacturation[]>
         .eq('id_client', app.id).gte('date_reception', debut)
         .then((r) => r.count ?? 0),
     ])
-    await supabaseAdmin.from('facturation').upsert(
-      {
-        id_client: app.id, mois, sms_envoye: envoyes,
-        sms_recu: recus, echec: echecs, date_modification: new Date().toISOString(),
-      },
-      { onConflict: 'id_client,mois' }
-    )
-    lignes.push({
+    return {
       id_client: app.id, nom: app.nom, mois,
       total_facture: total,
       sms_envoye: envoyes, sms_recu: recus, echec: echecs,
-    })
+    }
+  }
+
+  const lignes: LigneFacturation[] = []
+  const TAILLE_LOT = 8
+  for (let i = 0; i < liste.length; i += TAILLE_LOT) {
+    const lot = await Promise.all(liste.slice(i, i + TAILLE_LOT).map(statsClient))
+    lignes.push(...lot)
+  }
+
+  // Un seul upsert groupé au lieu d'un par client.
+  if (lignes.length > 0) {
+    const dateModification = new Date().toISOString()
+    await supabaseAdmin.from('facturation').upsert(
+      lignes.map((l) => ({
+        id_client: l.id_client, mois, sms_envoye: l.sms_envoye,
+        sms_recu: l.sms_recu, echec: l.echec, date_modification: dateModification,
+      })),
+      { onConflict: 'id_client,mois' }
+    )
   }
   return lignes
 }

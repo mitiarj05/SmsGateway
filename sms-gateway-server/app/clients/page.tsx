@@ -54,36 +54,44 @@ export default function PageClientsAdmin() {
 
   async function charger() {
     try {
-      const [resClients, resFact] = await Promise.all([
-        fetch('/api/api-clients'),
-        fetch(`/api/facturation?mois=${moisCourant()}`),
-      ])
-      const [dClients, dFact] = await Promise.all([
-        resClients.json().catch(() => ({})),
-        resFact.json().catch(() => ({})),
-      ])
+      // La liste des clients s'affiche dès qu'elle arrive ; la consommation du
+      // mois (plus lente à calculer) est chargée ensuite en arrière-plan.
+      const resClients = await fetch('/api/api-clients')
+      const dClients = await resClients.json().catch(() => ({}))
       const liste: any[] = Array.isArray(dClients.clients) ? dClients.clients : []
-      const conso = new Map<string, any>(
-        (Array.isArray(dFact.lignes) ? dFact.lignes : []).map((l: any) => [l.id_client, l])
-      )
-      setClients(
-        liste.map((c: any) => {
-          const ligne = conso.get(c.id)
-          return {
-            id: c.id,
-            initiales: (c.nom || '?').substring(0, 2).toUpperCase(),
-            nom: c.nom,
-            creeLe: c.created_at,
-            utilise_mois: ligne?.sms_envoye ?? 0,
-            suspendu: c.suspendu === true,
-          }
-        })
-      )
+      setClients((precedents) => {
+        const consoConnue = new Map(precedents.map((c) => [c.id, c.utilise_mois]))
+        return liste.map((c: any) => ({
+          id: c.id,
+          initiales: (c.nom || '?').substring(0, 2).toUpperCase(),
+          nom: c.nom,
+          creeLe: c.created_at,
+          utilise_mois: consoConnue.get(c.id) ?? 0,
+          suspendu: c.suspendu === true,
+        }))
+      })
       setErreur(null)
+      setChargement(false)
+      void chargerConsommation()
     } catch {
       setErreur('Chargement impossible. Réessayez.')
-    } finally {
       setChargement(false)
+    }
+  }
+
+  async function chargerConsommation() {
+    try {
+      const res = await fetch(`/api/facturation?mois=${moisCourant()}`)
+      const dFact = await res.json().catch(() => ({}))
+      if (!Array.isArray(dFact.lignes)) return
+      const conso = new Map<string, number>(
+        dFact.lignes.map((l: any) => [l.id_client, l.sms_envoye ?? 0])
+      )
+      setClients((prev) =>
+        prev.map((c) => ({ ...c, utilise_mois: conso.get(c.id) ?? 0 }))
+      )
+    } catch {
+      /* consommation optionnelle : la liste reste utilisable */
     }
   }
 
