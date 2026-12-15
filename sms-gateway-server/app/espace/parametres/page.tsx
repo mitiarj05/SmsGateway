@@ -552,7 +552,7 @@ export default function PageParametresEspace() {
                   <button
                     key={p.id}
                     onClick={() => setPlateformeChoisie(p.id)}
-                    className={`rounded-xl p-3 text-left transition${plateformeChoisie === p.id ? 'bg-purple-600 text-white' : 'bg-white/10 text-stone-700 hover:bg-white/20'}`}
+                    className={`rounded-xl p-3 text-left transition${plateformeChoisie === p.id ? 'bg-white text-stone-700' : 'bg-blue-600 text-white'}`}
                   >
                     {p.label}
                   </button>
