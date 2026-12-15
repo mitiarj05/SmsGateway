@@ -530,7 +530,7 @@ export default function PageParametresEspace() {
                 </div>
                 <div>
                   <h2 className="text-base font-bold">Connexion Boutique en 1 clic (Auto-Connect)</h2>
-                  <p className="text-base text-white">
+                  <p className="text-base text-stone-200">
                     Saisissez l&apos;adresse de votre site web : SMSTSIKA s&apos;occupe d&apos;injecter la clé et de lier la passerelle automatiquement.
                   </p>
                 </div>
@@ -552,7 +552,7 @@ export default function PageParametresEspace() {
                   <button
                     key={p.id}
                     onClick={() => setPlateformeChoisie(p.id)}
-                    className={`rounded-xl p-3 text-left transition bg-purple-600 text-white font-bold shadow-md`}
+                    className={`rounded-xl p-3 text-left transition${plateformeChoisie === p.id ? 'bg-purple-600 text-white' : 'bg-white/10 text-stone-700 hover:bg-white/20'}`}
                   >
                     {p.label}
                   </button>
