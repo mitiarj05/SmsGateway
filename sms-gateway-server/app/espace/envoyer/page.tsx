@@ -58,6 +58,12 @@ export default function PageEnvoyerEspace() {
     setEnvoiEnCours(true)
     setResultat(null)
     try {
+      // Confirmation avant l'envoi API
+      if (!window.confirm('Voulez-vous vraiment envoyer ce SMS à ces destinataires ?')) {
+        setEnvoiEnCours(false)
+        return
+      }
+
       const programmeA =
         modeProgrammation === 'programmer' && programme ? new Date(programme).toISOString() : undefined
 
